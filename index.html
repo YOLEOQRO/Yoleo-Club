@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOLEO CLUB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+  --terracotta:#C87559;
+  --bone:#F6F1E9;
+  --pink:#D94B83;
+  --ink:#40352F;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bone);
+  color:var(--ink);
+  font-family:Arial,sans-serif;
+}
+header {
+  background:var(--terracotta);
+  color:white;
+  text-align:center;
+  padding:34px 20px;
+}
+header h1 {
+  font-family:Georgia,serif;
+  font-size:36px;
+  letter-spacing:4px;
+  margin:0;
+}
+header p {letter-spacing:3px;font-size:11px}
+main {
+  max-width:480px;
+  margin:30px auto;
+  padding:0 18px;
+}
+.card {
+  background:white;
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 8px 28px #50372b12;
+  margin-bottom:20px;
+}
+h2 {
+  font-family:Georgia,serif;
+  font-weight:normal;
+  font-size:25px;
+  margin-top:0;
+}
+p {line-height:1.5}
+input {
+  width:100%;
+  padding:15px;
+  border:1px solid #ddd2c8;
+  border-radius:9px;
+  margin:8px 0 14px;
+  font-size:16px;
+  background:#fffdf9;
+}
+button {
+  border:0;
+  border-radius:9px;
+  background:var(--terracotta);
+  color:white;
+  padding:15px 20px;
+  font-size:15px;
+  font-weight:bold;
+  width:100%;
+  cursor:pointer;
+}
+button:disabled {opacity:.5}
+.small {
+  font-size:12px;
+  color:#87796e;
+  text-align:center;
+}
+#message {margin-top:14px;font-size:14px}
+#loyalty {display:none;text-align:center}
+#stamps {
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:9px;
+  margin:22px 0;
+}
+.stamp {
+  border:1px solid #d9c9bb;
+  border-radius:50%;
+  aspect-ratio:1;
+  display:grid;
+  place-items:center;
+  color:#b8a99c;
+  font-size:19px;
+}
+.stamp.filled {
+  background:var(--pink);
+  border-color:var(--pink);
+  color:white;
+}
+.reward {
+  background:#f8eee9;
+  padding:12px;
+  border-radius:9px;
+  margin:9px 0;
+  text-align:left;
+}
+#qr {
+  display:flex;
+  justify-content:center;
+  margin:20px auto;
+}
+footer {
+  text-align:center;
+  padding:25px;
+  font-size:11px;
+  color:#95877b;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>YOLEO</h1>
+  <p>CLUB · TU MOMENTO FAVORITO</p>
+</header>
+
+<main>
+  <section class="card" id="registration">
+    <h2>Únete a YOLEO CLUB</h2>
+    <p>Regístrate y empieza a disfrutar de recompensas en tus compras.</p>
+    <form id="registerForm">
+      <label for="name">Tu nombre</label>
+      <input id="name" required minlength="2"
+        placeholder="¿Cómo te llamas?">
+      <label for="phone">Tu teléfono</label>
+      <input id="phone" required type="tel"
+        placeholder="Tu número de celular">
+      <button id="registerButton" type="submit">
+        Crear mi tarjeta
+      </button>
+    </form>
+    <div id="message"></div>
+    <p class="small">Un ticket de compra equivale a un sello.</p>
+  </section>
+
+  <section class="card" id="lookup">
+    <h2>¿Ya tienes tu tarjeta?</h2>
+    <p>Consulta tus sellos usando el código de tu tarjeta.</p>
+    <input id="cardCode" placeholder="Código de tu tarjeta">
+    <button id="lookupButton">Consultar mi tarjeta</button>
+  </section>
+
+  <section class="card" id="loyalty">
+    <p class="small">TU TARJETA PERSONAL</p>
+    <h2 id="customerName">¡Hola!</h2>
+    <p id="stampCount"></p>
+    <div id="stamps"></div>
+    <h3>Mis recompensas</h3>
+    <div id="rewards"></div>
+    <p class="small">Muestra tu QR al personal de YOLEO.</p>
+    <div id="qr"></div>
+    <p class="small">Guarda este código para volver a consultar tu tarjeta.</p>
+    <button onclick="window.print()">Guardar / imprimir tarjeta</button>
+  </section>
+</main>
+
+<footer>YOLEO CLUB · HELADO DE YOGUR GRIEGO</footer>
+
+<script>
+// Configuraremos estos dos datos en el siguiente paso.
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_ANON_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message, error=false) {
+  $("message").textContent = message;
+  $("message").style.color = error ? "#b3261e" : "#47734c";
+}
+
+async function loadCard(code) {
+  if (!code) return;
+
+  $("lookupButton").disabled = true;
+  $("lookupButton").textContent = "Consultando...";
+
+  try {
+    const {data, error} = await db.rpc("get_loyalty_card", {
+      p_card_code: code
+    });
+
+    if (error) throw error;
+    if (!data || !data.name) {
+      throw new Error("No encontramos esa tarjeta.");
+    }
+
+    $("registration").style.display = "none";
+    $("lookup").style.display = "none";
+    $("loyalty").style.display = "block";
+
+    $("customerName").textContent = "¡Hola, " + data.name + "!";
+    $("stampCount").textContent =
+      data.current_stamps + " de 10 sellos en tu ciclo";
+
+    $("stamps").innerHTML = "";
+    for (let i=1; i<=10; i++) {
+      const stamp = document.createElement("div");
+      stamp.className = "stamp" +
+        (i <= data.current_stamps ? " filled" : "");
+      stamp.textContent = i <= data.current_stamps ? "♥" : "○";
+      $("stamps").appendChild(stamp);
+    }
+
+    $("rewards").innerHTML = "";
+    const rewards = data.rewards || [];
+    const pending = rewards.filter(r => !r.redeemed_at);
+
+    if (pending.length === 0) {
+      $("rewards").textContent = "Todavía no tienes recompensas pendientes.";
+    } else {
+      pending.forEach(reward => {
+        const item = document.createElement("div");
+        item.className = "reward";
+        item.textContent = reward.reward_type === "YOLITO"
+          ? "🎁 Un Yolito gratis"
+          : "🎁 Un helado chico gratis";
+        $("rewards").appendChild(item);
+      });
+    }
+
+    $("qr").innerHTML = "";
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.searchParams.set("card", code);
+
+    new QRCode($("qr"), {
+      text: url.toString(),
+      width: 180,
+      height: 180
+    });
+
+  } catch (error) {
+    alert(error.message || "No pudimos consultar tu tarjeta.");
+  } finally {
+    $("lookupButton").disabled = false;
+    $("lookupButton").textContent = "Consultar mi tarjeta";
+  }
+}
+
+$("registerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("registerButton");
+  button.disabled = true;
+  button.textContent = "Creando tarjeta...";
+
+  try {
+    const {data, error} = await db.rpc("register_customer", {
+      p_name: $("name").value.trim(),
+      p_phone: $("phone").value.trim()
+    });
+
+    if (error) throw error;
+
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.searchParams.set("card", data.card_code);
+    history.replaceState({}, "", url);
+
+    await loadCard(data.card_code);
+  } catch (error) {
+    showMessage(error.message || "No pudimos completar el registro.", true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Crear mi tarjeta";
+  }
+});
+
+$("lookupButton").addEventListener("click", () => {
+  loadCard($("cardCode").value.trim());
+});
+
+const initialCard = new URLSearchParams(location.search).get("card");
+if (initialCard) loadCard(initialCard);
+</script>
+</body>
+</html>
