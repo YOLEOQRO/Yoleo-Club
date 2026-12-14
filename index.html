@@ -230,7 +230,7 @@ async function loadCard(code) {
       pending.forEach(reward => {
         const item = document.createElement("div");
         item.className = "reward";
-        item.textContent = reward.reward_type === "YOLITO"
+        item.textContent = reward.type === "YOLITO"
           ? "🎁 Un Yolito gratis"
           : "🎁 Un helado chico gratis";
         $("rewards").appendChild(item);
