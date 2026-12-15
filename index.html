@@ -272,18 +272,207 @@ $("registerForm").addEventListener("submit", async event => {
 
     if (error) throw error;
 
+  // PANEL DE EMPLEADOS YOLEO CLUB
+  const staffPanel = document.createElement("section");
+  staffPanel.id = "staffPanel";
+  staffPanel.style.cssText = "max-width:500px;margin:25px auto;padding:20px;background:#fff;border-radius:14px;color:#333;font-family:Arial;";
+
+  staffPanel.innerHTML = `
+    <h2>YOLEO CLUB · Empleados</h2>
+    <div id="staffLogin">
+      <p>Acceso administrador</p>
+      <input id="staffEmail" type="email" placeholder="Correo electrónico" style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box">
+      <input id="staffPassword" type="password" placeholder="Contraseña" style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box">
+      <button id="staffLoginBtn">Entrar</button>
+    </div>
+    <div id="staffWork" style="display:none">
+      <p>Sesión activa</p>
+      <button id="startQR">Escanear QR del cliente</button>
+      <div id="qrReader" style="width:100%;margin:15px 0"></div>
+      <div id="staffMessage"></div>
+      <div id="customerResult"></div>
+      <button id="addStamp" style="display:none">Agregar un sello</button>
+      <div id="staffRewards"></div>
+      <button id="staffLogout">Cerrar sesión</button>
+    </div>
+  `;
+
+  document.body.appendChild(staffPanel);
+
+  const staffMsg = (msg) => {
+    $("staffMessage").textContent = msg;
+  };
+
+  let selectedCustomer = null;
+  let qrScanner = null;
+
+  async function showStaff() {
+    const { data } = await db.auth.getSession();
+    if (!data.session) return;
+
+    const { data: profile } = await db
+      .from("staff_profiles")
+      .select("active")
+      .eq("user_id", data.session.user.id)
+      .single();
+
+    if (!profile || !profile.active) {
+      staffMsg("Usuario sin autorización.");
+      return;
+    }
+
+    $("staffLogin").style.display = "none";
+    $("staffWork").style.display = "block";
+  }
+
+  $("staffLoginBtn").onclick = async () => {
+    const { error } = await db.auth.signInWithPassword({
+      email: $("staffEmail").value.trim(),
+      password: $("staffPassword").value
+    });
+
+    if (error) {
+      staffMsg(error.message);
+      return;
+    }
+
+    await showStaff();
+  };
+
+  async function loadCustomer(cardCode) {
+    const { data, error } = await db
+      .from("customers")
+      .select("id,name,current_stamps,card_code")
+      .eq("card_code", cardCode)
+      .single();
+
+    if (error || !data) {
+      staffMsg("No encontramos esa tarjeta.");
+      return;
+    }
+
+    selectedCustomer = data;
+
+    $("customerResult").innerHTML =
+      `<h3>${data.name}</h3>
+       <p>Sellos: ${data.current_stamps} de 10</p>`;
+
+    $("addStamp").style.display = "block";
+    staffMsg("Cliente encontrado.");
+
+    const { data: rewards } = await db
+      .from("rewards")
+      .select("id,reward_type,redeemed_at")
+      .eq("customer_id", data.id)
+      .order("earned_at", { ascending: true });
+
+    $("staffRewards").innerHTML = "<h3>Recompensas</h3>";
+
+    (rewards || []).forEach(reward => {
+      const item = document.createElement("div");
+      const name = reward.reward_type === "yolito"
+        ? "Yolito gratis"
+        : "Helado chico gratis";
+
+      item.innerHTML = `<p>${name} · ${reward.redeemed_at ? "ENTREGADO" : "PENDIENTE"}</p>`;
+
+      if (!reward.redeemed_at) {
+        const btn = document.createElement("button");
+        btn.textContent = "Marcar como entregado";
+        btn.onclick = async () => {
+          const { error } = await db.rpc("redeem_loyalty_reward", {
+            p_reward_id: reward.id
+          });
+
+          if (error) {
+            staffMsg(error.message);
+            return;
+          }
+
+          await loadCustomer(data.card_code);
+          staffMsg("Recompensa entregada.");
+        };
+        item.appendChild(btn);
+      }
+
+      $("staffRewards").appendChild(item);
+    });
+  }
+
+  $("addStamp").onclick = async () => {
+    if (!selectedCustomer) return;
+
+    const { data, error } = await db.rpc("add_loyalty_stamp", {
+      p_card_code: selectedCustomer.card_code
+    });
+
+    if (error) {
+      staffMsg(error.message);
+      return;
+    }
+
+    await loadCustomer(selectedCustomer.card_code);
+    staffMsg(data.message);
+  };
+
+  $("startQR").onclick = async () => {
+    if (!window.Html5Qrcode) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/html5-qrcode";
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    if (!qrScanner) {
+      qrScanner = new Html5Qrcode("qrReader");
+    }
+
+    try {
+      await qrScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 220 },
+        async (decodedText) => {
+          await qrScanner.stop();
+
+          let code = decodedText.trim();
+          try {
+            const url = new URL(code);
+            code = url.searchParams.get("card") || code;
+          } catch {}
+
+          const match = code.match(
+            /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
+          );
+
+          if (!match) {
+            staffMsg("QR no válido.");
+            return;
+          }
+
+          await loadCustomer(match[0]);
+        }
+      );
+    } catch (error) {
+      staffMsg("No se pudo abrir la cámara: " + error);
+    }
+  };
+
+  $("staffLogout").onclick = async () => {
+    await db.auth.signOut();
+    location.reload();
+  };
+
+  showStaff();
+
     const url = new URL(window.location.href);
     url.search = "";
     url.searchParams.set("card", data.card_code);
     history.replaceState({}, "", url);
 
-    await loadCard(data.phone);
-  } catch (error) {
-    showMessage(error.message || "No pudimos completar el registro.", true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Crear mi tarjeta";
-  }
+
 });
 
 $("lookupButton").addEventListener("click", () => {
@@ -292,6 +481,12 @@ $("lookupButton").addEventListener("click", () => {
 
 const initialCard = new URLSearchParams(location.search).get("card");
 if (initialCard) loadCard(initialCard);
+  // PANEL DE EMPLEADO
+const staffButton = document.createElement("button");
+staffButton.textContent = "Acceso empleados";
+staffButton.onclick = () => {
+  alert("Panel de empleados: próximamente");
+};
 </script>
 </body>
 </html>
