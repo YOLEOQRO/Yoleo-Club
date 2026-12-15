@@ -287,7 +287,7 @@ $("registerForm").addEventListener("submit", async event => {
 });
 
 $("lookupButton").addEventListener("click", () => {
-  loadPhone($("cardCode").value.trim());
+  loadCard($("cardPhone").value.trim());
 });
 
 const initialCard = new URLSearchParams(location.search).get("card");
