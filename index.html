@@ -272,7 +272,7 @@ $("registerForm").addEventListener("submit", async event => {
 
     if (error) throw error;
 
-  // PANEL DE EMPLEADOS YOLEO CLUB
+});  // PANEL DE EMPLEADOS YOLEO CLUB
   const staffPanel = document.createElement("section");
   staffPanel.id = "staffPanel";
   staffPanel.style.cssText = "max-width:500px;margin:25px auto;padding:20px;background:#fff;border-radius:14px;color:#333;font-family:Arial;";
@@ -473,7 +473,7 @@ $("registerForm").addEventListener("submit", async event => {
     history.replaceState({}, "", url);
 
 
-});
+
 
 $("lookupButton").addEventListener("click", () => {
   loadCard($("cardPhone").value.trim());
