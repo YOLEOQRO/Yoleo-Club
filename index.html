@@ -2,35 +2,55 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YOLEO CLUB</title><meta name="theme-color" content="#c96f50">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOLEO CLUB</title>
+<meta name="theme-color" content="#c96f50">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--t:#c96f50;--b:#f6f0e7;--i:#34251f;--l:#e7d8cb}
-*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--i);font-family:Georgia,serif}
-main{width:min(680px,100%);margin:auto;padding:28px 18px 48px}header{text-align:center;padding:16px 0 26px}
-.brand{font-size:44px;letter-spacing:5px;color:var(--t);margin:0}.sub,.muted,label,.status{font-family:Arial,sans-serif}
-.sub{font-size:11px;letter-spacing:4px;margin-top:5px}h2{font-size:25px;font-weight:500;margin:0 0 8px}
-p{line-height:1.5}.card{background:#fffaf4;border:1px solid var(--l);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #5a382010}
-label{display:block;font-size:12px;margin:14px 0 6px}input{width:100%;padding:14px;border:1px solid #d9c8bb;border-radius:10px;background:white;font:16px Arial;color:var(--i)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--b);color:var(--i);font-family:Georgia,serif}
+main{width:min(680px,100%);margin:auto;padding:28px 18px 48px}
+header{text-align:center;padding:16px 0 26px}
+.brand{font-size:44px;letter-spacing:5px;color:var(--t);margin:0}
+.sub,.muted,label,.status{font-family:Arial,sans-serif}
+.sub{font-size:11px;letter-spacing:4px;margin-top:5px}
+h2{font-size:25px;font-weight:500;margin:0 0 8px}
+p{line-height:1.5}
+.card{background:#fffaf4;border:1px solid var(--l);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #5a382010}
+label{display:block;font-size:12px;margin:14px 0 6px}
+input{width:100%;padding:14px;border:1px solid #d9c8bb;border-radius:10px;background:white;font:16px Arial;color:var(--i)}
 button{border:0;border-radius:10px;padding:14px 18px;background:var(--t);color:white;font-weight:700;font-size:14px;cursor:pointer;margin-top:14px;width:100%}
-button:disabled{opacity:.55}.secondary{background:var(--i)}.smallbtn{width:auto;padding:9px 12px;font-size:12px;margin:5px}
-.muted{color:#806f64;font:13px Arial}.status{font:13px Arial;margin-top:12px;white-space:pre-wrap}.hidden{display:none!important}
+button:disabled{opacity:.55}
+.secondary{background:var(--i)}
+.smallbtn{width:auto;padding:9px 12px;font-size:12px;margin:5px}
+.muted{color:#806f64;font:13px Arial}
+.status{font:13px Arial;margin-top:12px;white-space:pre-wrap}
+.hidden{display:none!important}
 .stampgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}
 .stamp{aspect-ratio:1;border:1px solid #d9b9a7;border-radius:50%;display:grid;place-items:center;color:#b58a77;font:12px Arial}
-.stamp.filled{background:var(--t);color:white}#customerQr{display:flex;justify-content:center;margin:18px auto}
+.stamp.filled{background:var(--t);color:white}
+#customerQr{display:flex;justify-content:center;margin:18px auto}
 .reward{padding:12px;border:1px solid var(--l);border-radius:10px;margin:8px 0;font:13px Arial;overflow:auto}
-.reward button{width:auto;float:right;margin:0;padding:7px 10px}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.topline button{width:auto}#reader{width:100%;margin-top:14px}footer{text-align:center;color:#9b8375;font:11px Arial;padding:12px}
+.reward button{width:auto;float:right;margin:0;padding:7px 10px}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.topline button{width:auto}
+#reader{width:100%;margin-top:14px}
+footer{text-align:center;color:#9b8375;font:11px Arial;padding:12px}
 </style>
 </head>
 <body>
 <main>
-<header><h1 class="brand">OLEO</h1><div class="sub">YOLEO CLUB · FROZEN YOGURT</div></header>
+<header>
+<h1 class="brand">OLEO</h1>
+<div class="sub">YOLEO CLUB · FROZEN YOGURT</div>
+</header>
 
 <section id="recoveryBox" class="card hidden">
-<h2>Crear nueva contraseña</h2><p class="muted">Usa al menos 8 caracteres.</p>
+<h2>Crear nueva contraseña</h2>
+<p class="muted">Usa al menos 8 caracteres.</p>
 <label for="newPassword">Nueva contraseña</label>
 <input id="newPassword" type="password" minlength="8" autocomplete="new-password">
 <button id="saveNewPassword" type="button">Guardar contraseña</button>
@@ -38,10 +58,13 @@ button:disabled{opacity:.55}.secondary{background:var(--i)}.smallbtn{width:auto;
 </section>
 
 <section class="card">
-<h2>Tu tarjeta de lealtad</h2><p class="muted">Un sello por cada ticket de compra.</p>
+<h2>Tu tarjeta de lealtad</h2>
+<p class="muted">Un sello por cada ticket de compra.</p>
 <form id="registerForm">
-<label for="customerName">Nombre</label><input id="customerName" required maxlength="80" autocomplete="name">
-<label for="registerPhone">Teléfono</label><input id="registerPhone" required inputmode="tel">
+<label for="customerName">Nombre</label>
+<input id="customerName" required maxlength="80" autocomplete="name">
+<label for="registerPhone">Teléfono</label>
+<input id="registerPhone" required inputmode="tel">
 <button id="registerButton">Crear mi tarjeta</button>
 </form>
 <div id="registerStatus" class="status"></div>
@@ -49,11 +72,13 @@ button:disabled{opacity:.55}.secondary{background:var(--i)}.smallbtn{width:auto;
 
 <section class="card">
 <h2>Consulta tus sellos</h2>
-<label for="cardPhone">Tu número de teléfono</label><input id="cardPhone" inputmode="tel">
+<label for="cardPhone">Tu número de teléfono</label>
+<input id="cardPhone" inputmode="tel">
 <button id="lookupButton" type="button">Consultar tarjeta</button>
 <div id="cardStatus" class="status"></div>
 <div id="customerCard" class="hidden">
-<p id="customerGreeting"></p><div id="stampGrid" class="stampgrid"></div>
+<p id="customerGreeting"></p>
+<div id="stampGrid" class="stampgrid"></div>
 <p id="stampCount" class="muted"></p>
 <h2 style="font-size:20px">Tus recompensas</h2>
 <div id="customerRewards"></div>
@@ -64,26 +89,36 @@ button:disabled{opacity:.55}.secondary{background:var(--i)}.smallbtn{width:auto;
 
 <section class="card">
 <div class="topline">
-<div><h2>Acceso de equipo</h2><div class="muted">Solo personal autorizado</div></div>
+<div>
+<h2>Acceso de equipo</h2>
+<div class="muted">Solo personal autorizado</div>
+</div>
 <button id="toggleStaff" class="secondary smallbtn" type="button">Abrir</button>
 </div>
 <div id="staffPanel" class="hidden">
 <div id="staffLogin">
-<label for="staffEmail">Correo del equipo</label><input id="staffEmail" type="email" autocomplete="username">
-<label for="staffPassword">Contraseña</label><input id="staffPassword" type="password" autocomplete="current-password">
+<label for="staffEmail">Correo del equipo</label>
+<input id="staffEmail" type="email" autocomplete="username">
+<label for="staffPassword">Contraseña</label>
+<input id="staffPassword" type="password" autocomplete="current-password">
 <button id="loginButton" type="button">Iniciar sesión</button>
 </div>
 <div id="staffStatus" class="status"></div>
 <div id="staffWork" class="hidden">
-<div class="topline"><p class="muted">Sesión activa</p><button id="logoutButton" class="secondary smallbtn" type="button">Salir</button></div>
+<div class="topline">
+<p class="muted">Sesión activa</p>
+<button id="logoutButton" class="secondary smallbtn" type="button">Salir</button>
+</div>
 <button id="startScan" type="button">Escanear QR del cliente</button>
 <div id="reader"></div>
-<label for="manualCardCode">Código de tarjeta</label><input id="manualCardCode">
+<label for="manualCardCode">Código de tarjeta</label>
+<input id="manualCardCode">
 <button id="manualLoad" class="secondary" type="button">Buscar tarjeta</button>
 <div id="staffCustomer" class="hidden">
 <h2 id="staffCustomerName" style="font-size:20px"></h2>
 <p id="staffCustomerStamps" class="muted"></p>
-<label for="receiptCode">Folio único del ticket</label><input id="receiptCode">
+<label for="receiptCode">Folio único del ticket</label>
+<input id="receiptCode">
 <button id="addStamp" type="button">Agregar 1 sello</button>
 <h2 style="font-size:20px;margin-top:24px">Recompensas</h2>
 <div id="staffRewards"></div>
@@ -108,9 +143,11 @@ alert("No se pudo cargar Supabase. Recarga la página.");
 return;
 }
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
-auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-});
+const db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_ANON_KEY,
+{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+);
 
 let selectedCustomer=null;
 let scanner=null;
@@ -141,7 +178,9 @@ list.forEach(r=>{
 const item=document.createElement("div");
 item.className="reward";
 const name=r.type==="yolito"?"Yolito gratis":
-r.type==="helado_chico"?"Helado chico gratis":String(r.type||"Recompensa");
+r.type==="helado_chico"?"Helado chico gratis":
+String(r.type||"Recompensa");
+
 const span=document.createElement("span");
 span.textContent=name+" · "+(r.redeemed_at?"Canjeada":"Pendiente");
 item.append(span);
@@ -197,7 +236,6 @@ new QRCode($("customerQr"),{text:u.toString(),width:180,height:180});
 }else{
 $("customerQr").textContent="No se pudo generar el QR.";
 }
-
 }catch(e){
 status("cardStatus",e.message||"Error al consultar.",true);
 }
@@ -206,7 +244,6 @@ status("cardStatus",e.message||"Error al consultar.",true);
 async function verifyStaff(){
 const {data:{user},error:authError}=await db.auth.getUser();
 if(authError||!user)return false;
-
 const {data,error}=await db.rpc("is_active_staff");
 if(error){
 console.error(error);
@@ -235,7 +272,6 @@ if(error)throw error;
 $("cardPhone").value=phone;
 status("registerStatus","¡Registro exitoso!");
 await loadCard(phone);
-
 }catch(err){
 status("registerStatus",err.message,true);
 }finally{
@@ -276,7 +312,6 @@ throw new Error("El usuario inició sesión, pero no tiene permisos de equipo ac
 
 showStaff(true);
 status("staffStatus","Acceso autorizado.");
-
 }catch(e){
 status("staffStatus",e.message,true);
 }finally{
@@ -308,7 +343,8 @@ return;
 try{
 const {data:c,error}=await db.from("customers")
 .select("id,name,card_code,current_stamps")
-.eq("card_code",code).maybeSingle();
+.eq("card_code",code)
+.maybeSingle();
 
 if(error)throw error;
 if(!c){
@@ -329,13 +365,14 @@ $("staffCustomerName").textContent=c.name;
 $("staffCustomerStamps").textContent="Sellos actuales: "+c.current_stamps+" de 10";
 
 renderRewards("staffRewards",(r||[]).map(x=>({
-id:x.id,type:x.reward_type,redeemed_at:x.redeemed_at
+id:x.id,
+type:x.reward_type,
+redeemed_at:x.redeemed_at
 })),true);
 
 $("staffCustomer").classList.remove("hidden");
 $("manualCardCode").value=code;
 status("staffStatus","Cliente listo.");
-
 }catch(e){
 status("staffStatus",e.message,true);
 }
@@ -372,7 +409,6 @@ if(error)throw error;
 $("receiptCode").value="";
 status("staffStatus","¡Sello agregado!");
 await loadStaffCustomer(selectedCustomer.card_code);
-
 }catch(e){
 status("staffStatus",e.message,true);
 }finally{
@@ -413,8 +449,8 @@ try{
 if(scanner){
 try{await scanner.stop();}catch(e){}
 }
-
 scanner=new Html5Qrcode("reader");
+
 await scanner.start(
 {facingMode:"environment"},
 {fps:10,qrbox:{width:230,height:230}},
@@ -428,6 +464,7 @@ scanner=null;
 loadStaffCustomer(code);
 }
 );
+
 status("staffStatus","Cámara activa. Enfoca el QR.");
 }catch(e){
 status("staffStatus","No se pudo abrir la cámara: "+e.message,true);
@@ -455,7 +492,6 @@ const {error}=await db.auth.updateUser({password:p});
 if(error)throw error;
 status("passwordMessage","¡Contraseña actualizada! Ya puedes iniciar sesión.");
 history.replaceState({}, "",location.pathname);
-
 }catch(e){
 status("passwordMessage",e.message,true);
 }finally{
@@ -479,7 +515,6 @@ const hash=new URLSearchParams(location.hash.replace(/^#/,""));
 if(hash.get("type")==="recovery"||hash.has("access_token"))showRecovery();
 
 showStaff(!!data.session&&await verifyStaff());
-
 }).catch(e=>{
 console.error(e);
 showStaff(false);
