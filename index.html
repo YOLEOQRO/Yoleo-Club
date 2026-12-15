@@ -447,6 +447,40 @@
     if(!session) showStaff(false);
   });
 })();
+    // Recuperación y actualización de contraseña
+  const recoveryUrl = new URLSearchParams(window.location.hash.substring(1));
+  const isRecovery = recoveryUrl.get("type") === "recovery";
+
+  if (isRecovery) {
+    const recoveryBox = document.createElement("section");
+    recoveryBox.className = "card";
+    recoveryBox.innerHTML = `
+      <h2>Crear nueva contraseña</h2>
+      <input id="newPassword" type="password" placeholder="Nueva contraseña" minlength="8">
+      <button id="saveNewPassword">Guardar contraseña</button>
+      <p id="passwordMessage" class="status"></p>
+    `;
+    document.querySelector("main").prepend(recoveryBox);
+
+    document.getElementById("saveNewPassword").onclick = async () => {
+      const password = document.getElementById("newPassword").value;
+      const message = document.getElementById("passwordMessage");
+
+      if (password.length < 8) {
+        message.textContent = "Usa al menos 8 caracteres.";
+        return;
+      }
+
+      const { error } = await db.auth.updateUser({ password });
+
+      if (error) {
+        message.textContent = error.message;
+      } else {
+        message.textContent = "¡Contraseña actualizada! Ya puedes entrar al administrador.";
+        history.replaceState({}, "", window.location.pathname);
+      }
+    };
+  }
 </script>
 </body>
 </html>
