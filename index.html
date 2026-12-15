@@ -188,15 +188,15 @@ function showMessage(message, error=false) {
   $("message").style.color = error ? "#b3261e" : "#47734c";
 }
 
-async function loadCard(code) {
-  if (!code) return;
+async function loadCard(phone) {
+  if (!phone) return;
 
   $("lookupButton").disabled = true;
   $("lookupButton").textContent = "Consultando...";
 
   try {
-    const {data, error} = await db.rpc("get_loyalty_card", {
-      p_card_code: code
+    const {data, error} = await db.rpc("get_loyalty_card_by_phone", {
+  p_phone: phone
     });
 
     if (error) throw error;
@@ -277,7 +277,7 @@ $("registerForm").addEventListener("submit", async event => {
     url.searchParams.set("card", data.card_code);
     history.replaceState({}, "", url);
 
-    await loadCard(data.card_code);
+    await loadCard(data.phone);
   } catch (error) {
     showMessage(error.message || "No pudimos completar el registro.", true);
   } finally {
@@ -287,7 +287,7 @@ $("registerForm").addEventListener("submit", async event => {
 });
 
 $("lookupButton").addEventListener("click", () => {
-  loadCard($("cardCode").value.trim());
+  loadPhone($("cardCode").value.trim());
 });
 
 const initialCard = new URLSearchParams(location.search).get("card");
