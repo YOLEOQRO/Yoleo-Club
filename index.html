@@ -1,500 +1,491 @@
+
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>YOLEO CLUB</title>
-  <meta name="theme-color" content="#c96f50">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <style>
-    :root{--terracotta:#c96f50;--bone:#f6f0e7;--ink:#34251f;--pink:#e4007c;--line:#e7d8cb}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bone);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
-    main{width:min(680px,100%);margin:auto;padding:28px 18px 48px}
-    header{text-align:center;padding:16px 0 26px}
-    .brand{font-size:44px;letter-spacing:5px;color:var(--terracotta);margin:0}
-    .sub{font:11px Arial,sans-serif;letter-spacing:4px;margin-top:5px}
-    h2{font-size:25px;font-weight:500;margin:0 0 8px}
-    p{line-height:1.5}
-    .card{background:#fffaf4;border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #5a382010}
-    label{display:block;font:12px Arial,sans-serif;letter-spacing:.5px;margin:14px 0 6px}
-    input{width:100%;padding:14px;border:1px solid #d9c8bb;border-radius:10px;background:white;font:16px Arial,sans-serif;color:var(--ink)}
-    button{border:0;border-radius:10px;padding:14px 18px;background:var(--terracotta);color:white;font-weight:700;font-size:14px;cursor:pointer;margin-top:14px;width:100%}
-    button:disabled{opacity:.55;cursor:wait}
-    .secondary{background:var(--ink)}
-    .smallbtn{width:auto;padding:9px 12px;font-size:12px;margin:5px 5px 0 0}
-    .muted{color:#806f64;font:13px Arial,sans-serif}
-    .status{font:13px Arial,sans-serif;margin-top:12px;white-space:pre-wrap}
-    .hidden{display:none!important}
-    .stampgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}
-    .stamp{aspect-ratio:1;border:1px solid #d9b9a7;border-radius:50%;display:grid;place-items:center;color:#b58a77;font:12px Arial,sans-serif}
-    .stamp.filled{background:var(--terracotta);color:white;border-color:var(--terracotta)}
-    #customerQr{display:flex;justify-content:center;margin:18px auto 8px}
-    #customerQr img{max-width:180px}
-    .reward{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;font:13px Arial,sans-serif}
-    .reward button{width:auto;float:right;margin:0;padding:7px 10px}
-    .topline{display:flex;justify-content:space-between;gap:10px;align-items:center}
-    .topline button{width:auto}
-    #reader{width:100%;margin-top:14px}
-    footer{text-align:center;color:#9b8375;font:11px Arial,sans-serif;padding:12px}
-    @media(min-width:600px){main{padding-top:38px}.card{padding:28px}}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOLEO CLUB</title><meta name="theme-color" content="#c96f50">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--t:#c96f50;--b:#f6f0e7;--i:#34251f;--l:#e7d8cb}
+*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--i);font-family:Georgia,serif}
+main{width:min(680px,100%);margin:auto;padding:28px 18px 48px}header{text-align:center;padding:16px 0 26px}
+.brand{font-size:44px;letter-spacing:5px;color:var(--t);margin:0}.sub,.muted,label,.status{font-family:Arial,sans-serif}
+.sub{font-size:11px;letter-spacing:4px;margin-top:5px}h2{font-size:25px;font-weight:500;margin:0 0 8px}
+p{line-height:1.5}.card{background:#fffaf4;border:1px solid var(--l);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #5a382010}
+label{display:block;font-size:12px;margin:14px 0 6px}input{width:100%;padding:14px;border:1px solid #d9c8bb;border-radius:10px;background:white;font:16px Arial;color:var(--i)}
+button{border:0;border-radius:10px;padding:14px 18px;background:var(--t);color:white;font-weight:700;font-size:14px;cursor:pointer;margin-top:14px;width:100%}
+button:disabled{opacity:.55}.secondary{background:var(--i)}.smallbtn{width:auto;padding:9px 12px;font-size:12px;margin:5px}
+.muted{color:#806f64;font:13px Arial}.status{font:13px Arial;margin-top:12px;white-space:pre-wrap}.hidden{display:none!important}
+.stampgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}
+.stamp{aspect-ratio:1;border:1px solid #d9b9a7;border-radius:50%;display:grid;place-items:center;color:#b58a77;font:12px Arial}
+.stamp.filled{background:var(--t);color:white}#customerQr{display:flex;justify-content:center;margin:18px auto}
+.reward{padding:12px;border:1px solid var(--l);border-radius:10px;margin:8px 0;font:13px Arial;overflow:auto}
+.reward button{width:auto;float:right;margin:0;padding:7px 10px}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.topline button{width:auto}#reader{width:100%;margin-top:14px}footer{text-align:center;color:#9b8375;font:11px Arial;padding:12px}
+</style>
 </head>
 <body>
 <main>
-  <header>
-    <h1 class="brand">OLEO</h1>
-    <div class="sub">YOLEO CLUB · FROZEN YOGURT</div>
-  </header>
+<header><h1 class="brand">OLEO</h1><div class="sub">YOLEO CLUB · FROZEN YOGURT</div></header>
 
-  <section class="card">
-    <h2>Tu tarjeta de lealtad</h2>
-    <p class="muted">Regístrate y acumula un sello por cada ticket de compra.</p>
-    <form id="registerForm">
-      <label for="customerName">Nombre</label>
-      <input id="customerName" autocomplete="name" required maxlength="80" placeholder="Tu nombre">
-      <label for="registerPhone">Teléfono</label>
-      <input id="registerPhone" inputmode="tel" autocomplete="tel" required placeholder="Tu número de teléfono">
-      <button id="registerButton" type="submit">Crear mi tarjeta</button>
-    </form>
-    <div id="registerStatus" class="status" role="status"></div>
-  </section>
+<section id="recoveryBox" class="card hidden">
+<h2>Crear nueva contraseña</h2><p class="muted">Usa al menos 8 caracteres.</p>
+<label for="newPassword">Nueva contraseña</label>
+<input id="newPassword" type="password" minlength="8" autocomplete="new-password">
+<button id="saveNewPassword" type="button">Guardar contraseña</button>
+<div id="passwordMessage" class="status"></div>
+</section>
 
-  <section class="card">
-    <h2>Consulta tus sellos</h2>
-    <label for="cardPhone">Tu número de teléfono</label>
-    <input id="cardPhone" inputmode="tel" placeholder="Escribe tu teléfono">
-    <button id="lookupButton" type="button">Consultar tarjeta</button>
-    <div id="cardStatus" class="status" role="status"></div>
-    <div id="customerCard" class="hidden">
-      <p id="customerGreeting"></p>
-      <div class="stampgrid" id="stampGrid"></div>
-      <p class="muted" id="stampCount"></p>
-      <h2 style="font-size:20px">Tus recompensas</h2>
-      <div id="customerRewards"></div>
-      <p class="muted" style="text-align:center">Muestra este QR al equipo de OLEO para registrar tu compra.</p>
-      <div id="customerQr"></div>
-    </div>
-  </section>
+<section class="card">
+<h2>Tu tarjeta de lealtad</h2><p class="muted">Un sello por cada ticket de compra.</p>
+<form id="registerForm">
+<label for="customerName">Nombre</label><input id="customerName" required maxlength="80" autocomplete="name">
+<label for="registerPhone">Teléfono</label><input id="registerPhone" required inputmode="tel">
+<button id="registerButton">Crear mi tarjeta</button>
+</form>
+<div id="registerStatus" class="status"></div>
+</section>
 
-  <section class="card">
-    <div class="topline">
-      <div><h2>Acceso de equipo</h2><div class="muted">Solo personal autorizado</div></div>
-      <button id="toggleStaff" class="secondary smallbtn" type="button">Abrir</button>
-    </div>
-    <div id="staffPanel" class="hidden">
-      <div id="staffLogin">
-        <label for="staffEmail">Correo del equipo</label>
-        <input id="staffEmail" type="email" autocomplete="username" placeholder="Correo de acceso">
-        <label for="staffPassword">Contraseña</label>
-        <input id="staffPassword" type="password" autocomplete="current-password" placeholder="Contraseña">
-        <button id="loginButton" type="button">Iniciar sesión</button>
-      </div>
-      <div id="staffStatus" class="status" role="status"></div>
-      <div id="staffWork" class="hidden">
-        <div class="topline">
-          <p class="muted">Sesión activa en este dispositivo.</p>
-          <button id="logoutButton" class="secondary smallbtn" type="button">Salir</button>
-        </div>
-        <button id="startScan" type="button">Escanear QR del cliente</button>
-        <div id="reader"></div>
-        <label for="manualCardCode">O captura el código de tarjeta</label>
-        <input id="manualCardCode" placeholder="UUID de la tarjeta">
-        <button id="manualLoad" class="secondary" type="button">Buscar tarjeta</button>
-        <div id="staffCustomer" class="hidden">
-          <h2 id="staffCustomerName" style="font-size:20px"></h2>
-          <p class="muted" id="staffCustomerStamps"></p>
-          <label for="receiptCode">Número o folio del ticket</label>
-          <input id="receiptCode" required placeholder="Folio único del ticket">
-          <button id="addStamp" type="button">Agregar 1 sello</button>
-          <h2 style="font-size:20px;margin-top:24px">Recompensas</h2>
-          <div id="staffRewards"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <footer>OLEO · Hecho con yogurt griego</footer>
+<section class="card">
+<h2>Consulta tus sellos</h2>
+<label for="cardPhone">Tu número de teléfono</label><input id="cardPhone" inputmode="tel">
+<button id="lookupButton" type="button">Consultar tarjeta</button>
+<div id="cardStatus" class="status"></div>
+<div id="customerCard" class="hidden">
+<p id="customerGreeting"></p><div id="stampGrid" class="stampgrid"></div>
+<p id="stampCount" class="muted"></p>
+<h2 style="font-size:20px">Tus recompensas</h2>
+<div id="customerRewards"></div>
+<p class="muted">Muestra este QR al equipo de OLEO.</p>
+<div id="customerQr"></div>
+</div>
+</section>
+
+<section class="card">
+<div class="topline">
+<div><h2>Acceso de equipo</h2><div class="muted">Solo personal autorizado</div></div>
+<button id="toggleStaff" class="secondary smallbtn" type="button">Abrir</button>
+</div>
+<div id="staffPanel" class="hidden">
+<div id="staffLogin">
+<label for="staffEmail">Correo del equipo</label><input id="staffEmail" type="email" autocomplete="username">
+<label for="staffPassword">Contraseña</label><input id="staffPassword" type="password" autocomplete="current-password">
+<button id="loginButton" type="button">Iniciar sesión</button>
+</div>
+<div id="staffStatus" class="status"></div>
+<div id="staffWork" class="hidden">
+<div class="topline"><p class="muted">Sesión activa</p><button id="logoutButton" class="secondary smallbtn" type="button">Salir</button></div>
+<button id="startScan" type="button">Escanear QR del cliente</button>
+<div id="reader"></div>
+<label for="manualCardCode">Código de tarjeta</label><input id="manualCardCode">
+<button id="manualLoad" class="secondary" type="button">Buscar tarjeta</button>
+<div id="staffCustomer" class="hidden">
+<h2 id="staffCustomerName" style="font-size:20px"></h2>
+<p id="staffCustomerStamps" class="muted"></p>
+<label for="receiptCode">Folio único del ticket</label><input id="receiptCode">
+<button id="addStamp" type="button">Agregar 1 sello</button>
+<h2 style="font-size:20px;margin-top:24px">Recompensas</h2>
+<div id="staffRewards"></div>
+</div>
+</div>
+</div>
+</section>
+<footer>OLEO · Hecho con yogurt griego</footer>
 </main>
 
 <script>
 (() => {
-  const SUPABASE_URL = "https://drgajkseidwlvgepmpno.supabase.co";
-  // Pega aquí tu clave anon/publishable de Supabase.
-  const SUPABASE_ANON_KEY = "sb_publishable_NqP_IujrJIc5RzgVBDu14Q_p6x0l9ej";
+"use strict";
 
-  const $ = id => document.getElementById(id);
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-  let selectedCustomer = null;
-  let scanner = null;
+const SUPABASE_URL="https://drgajkseidwlvgepmpno.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_NqP_IujrJIc5RzgVBDu14Q_p6x0l9ej";
 
-  function setStatus(id, message, isError=false) {
-    const el = $(id);
-    el.textContent = message;
-    el.style.color = isError ? "#a12626" : "#5d6b43";
-  }
-  function cleanPhone(value) {
-    return String(value || "").replace(/\D/g, "");
-  }
-  function escapeText(value) {
-    return String(value ?? "");
-  }
+const $=id=>document.getElementById(id);
 
-  async function loadCard(phone) {
-    setStatus("cardStatus", "Buscando tu tarjeta…");
-    $("customerCard").classList.add("hidden");
-    const {data,error} = await db.rpc("get_loyalty_card_by_phone", {p_phone: phone});
-    if(error) {
-      setStatus("cardStatus", error.message, true);
-      return;
-    }
-    if(!data) {
-      setStatus("cardStatus", "No encontramos una tarjeta con ese teléfono.", true);
-      return;
-    }
-    setStatus("cardStatus", "");
-    $("customerCard").classList.remove("hidden");
-    $("customerGreeting").textContent = `¡Hola, ${escapeText(data.name)}!`;
-    const count = Number(data.current_stamps || 0);
-    $("stampCount").textContent = `${count} de 10 sellos en tu tarjeta`;
-    $("stampGrid").replaceChildren();
-    for(let i=1;i<=10;i++) {
-      const cell=document.createElement("div");
-      cell.className="stamp"+(i<=count?" filled":"");
-      cell.textContent=i<=count?"✓":String(i);
-      $("stampGrid").appendChild(cell);
-    }
-    renderRewards("customerRewards", data.rewards || [], false);
-    $("customerQr").replaceChildren();
-    if(data.card_code && window.QRCode) {
-      const qrPayload = new URL(window.location.href);
-      qrPayload.search = "";
-      qrPayload.hash = "";
-      qrPayload.searchParams.set("card", data.card_code);
-      new QRCode($("customerQr"), {text:qrPayload.toString(),width:180,height:180});
-    } else {
-      $("customerQr").textContent = "No se pudo generar el QR de esta tarjeta.";
-    }
-  }
-    function renderRewards(targetId, rewards, staffMode) {
-    const target=$(targetId);
-    target.replaceChildren();
-    const list=Array.isArray(rewards)?rewards:[];
-    if(!list.length) {
-      const p=document.createElement("p");
-      p.className="muted";
-      p.textContent="Aún no tienes recompensas.";
-      target.appendChild(p);
-      return;
-    }
-    list.forEach(reward=>{
-      const item=document.createElement("div");
-      item.className="reward";
-      const label=reward.type==="yolito"?"Yolito gratis":
-        reward.type==="helado_chico"?"Helado chico gratis":escapeText(reward.type);
-      const status=reward.redeemed_at?"Canjeada":"Pendiente";
-      const span=document.createElement("span");
-      span.textContent=`${label} · ${status}`;
-      item.appendChild(span);
-      if(staffMode && !reward.redeemed_at) {
-        const btn=document.createElement("button");
-        btn.type="button";
-        btn.textContent="Entregar";
-        btn.addEventListener("click",()=>redeemReward(reward.id));
-        item.appendChild(btn);
-      }
-      target.appendChild(item);
-    });
-  }
-
-  $("registerForm").addEventListener("submit", async event=>{
-    event.preventDefault();
-    const button=$("registerButton");
-    button.disabled=true;
-    setStatus("registerStatus","Creando tu tarjeta…");
-    const name=$("customerName").value.trim();
-    const phone=cleanPhone($("registerPhone").value);
-    try {
-      const {error}=await db.rpc("register_customer",{
-        p_name:name,
-        p_phone:phone
-      });
-      if(error) throw error;
-      $("cardPhone").value=phone;
-      setStatus("registerStatus","¡Registro exitoso! Aquí está tu tarjeta.");
-      await loadCard(phone);
-    } catch(err) {
-      setStatus("registerStatus",err.message || "No se pudo crear la tarjeta.",true);
-    } finally {
-      button.disabled=false;
-    }
-  });
-
-  $("lookupButton").addEventListener("click",()=>{
-    const phone=cleanPhone($("cardPhone").value);
-    if(!phone) {
-      setStatus("cardStatus","Escribe tu teléfono para continuar.",true);
-      return;
-    }
-    loadCard(phone);
-  });
-
-  $("toggleStaff").addEventListener("click",()=>{
-    $("staffPanel").classList.toggle("hidden");
-    $("toggleStaff").textContent=
-      $("staffPanel").classList.contains("hidden")?"Abrir":"Cerrar";
-  });
-
-  async function verifyStaff() {
-  const { data: { user }, error: authError } = await db.auth.getUser();
-
-  if (authError || !user) return false;
-
-  const { data, error } = await db.rpc("is_active_staff");
-
-  if (error) {
-    console.error("Error verificando permisos:", error);
-    return false;
-  }
-
-  return data === true;
+if(!window.supabase){
+alert("No se pudo cargar Supabase. Recarga la página.");
+return;
 }
-    const {data:{user},error:authError}=await db.auth.getUser();
-    if(authError || !user) return false;
-    const {data,error}=await db.from("staff_profiles")
-      .select("role,active")
-      .eq("user_id",user.id)
-      .maybeSingle();
-    return !error && !!data && data.active===true;
-  }
 
-  function showStaff(isLoggedIn) {
-    $("staffLogin").classList.toggle("hidden",isLoggedIn);
-    $("staffWork").classList.toggle("hidden",!isLoggedIn);
-  }
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+});
 
-  $("loginButton").addEventListener("click",async()=>{
-    const button=$("loginButton");
-    button.disabled=true;
-    setStatus("staffStatus","Validando acceso…");
-    try {
-      const {error}=await db.auth.signInWithPassword({
-        email:$("staffEmail").value.trim(),
-        password:$("staffPassword").value
-      });
-      if(error) throw error;
-      if(!await verifyStaff()) {
-        await db.auth.signOut();
-        throw new Error("Este usuario no tiene permiso de equipo activo.");
-      }
-      showStaff(true);
-      setStatus("staffStatus","Acceso autorizado.");
-    } catch(err) {
-      setStatus("staffStatus",err.message,true);
-    } finally {
-      button.disabled=false;
-    }
-  });
+let selectedCustomer=null;
+let scanner=null;
 
-  $("logoutButton").addEventListener("click",async()=>{
-    if(scanner) {
-      try { await scanner.stop(); } catch(e) {}
-      scanner=null;
-    }
-    await db.auth.signOut();
-    showStaff(false);
-    $("staffCustomer").classList.add("hidden");
-    setStatus("staffStatus","Sesión cerrada.");
-  });
+function status(id,msg,bad=false){
+$(id).textContent=msg||"";
+$(id).style.color=bad?"#a12626":"#5d6b43";
+}
 
-  async function loadStaffCustomer(cardCode) {
-    setStatus("staffStatus","Buscando cliente…");
-    $("staffCustomer").classList.add("hidden");
+function cleanPhone(v){
+return String(v||"").replace(/\D/g,"");
+}
 
-    if(!await verifyStaff()) {
-      setStatus("staffStatus","Tu sesión no está autorizada. Vuelve a iniciar sesión.",true);
-      showStaff(false);
-      return;
-    }
+function renderRewards(targetId,rewards,staff){
+const target=$(targetId);
+target.replaceChildren();
+const list=Array.isArray(rewards)?rewards:[];
 
-    const {data:customer,error}=await db.from("customers")
-      .select("id,name,card_code,current_stamps")
-      .eq("card_code",cardCode)
-      .maybeSingle();
+if(!list.length){
+const p=document.createElement("p");
+p.className="muted";
+p.textContent="Aún no tienes recompensas.";
+target.append(p);
+return;
+}
 
-    if(error) {
-      setStatus("staffStatus",error.message,true);
-      return;
-    }
-    if(!customer) {
-      setStatus("staffStatus","No encontramos esa tarjeta.",true);
-      return;
-    }
+list.forEach(r=>{
+const item=document.createElement("div");
+item.className="reward";
+const name=r.type==="yolito"?"Yolito gratis":
+r.type==="helado_chico"?"Helado chico gratis":String(r.type||"Recompensa");
+const span=document.createElement("span");
+span.textContent=name+" · "+(r.redeemed_at?"Canjeada":"Pendiente");
+item.append(span);
 
-    selectedCustomer=customer;
-    const {data:rewards,error:rewardError}=await db.from("rewards")
-      .select("id,reward_type,earned_at,redeemed_at")
-      .eq("customer_id",customer.id)
-      .order("earned_at",{ascending:true});
+if(staff&&!r.redeemed_at){
+const b=document.createElement("button");
+b.type="button";
+b.textContent="Entregar";
+b.addEventListener("click",()=>redeemReward(r.id));
+item.append(b);
+}
+target.append(item);
+});
+}
 
-    if(rewardError) {
-      setStatus("staffStatus",rewardError.message,true);
-      return;
-    }
+async function loadCard(phone){
+status("cardStatus","Buscando tu tarjeta…");
+$("customerCard").classList.add("hidden");
 
-    $("staffCustomerName").textContent=customer.name;
-    $("staffCustomerStamps").textContent=
-      `Sellos actuales: ${customer.current_stamps} de 10`;
+try{
+const {data,error}=await db.rpc("get_loyalty_card_by_phone",{p_phone:phone});
+if(error)throw error;
 
-    renderRewards("staffRewards",(rewards||[]).map(r=>({
-      id:r.id,
-      type:r.reward_type,
-      redeemed_at:r.redeemed_at
-    })),true);
+if(!data){
+status("cardStatus","No encontramos una tarjeta con ese teléfono.",true);
+return;
+}
 
-    $("staffCustomer").classList.remove("hidden");
-    $("manualCardCode").value=cardCode;
-    setStatus("staffStatus","Cliente listo.");
-  }
+status("cardStatus","");
+$("customerCard").classList.remove("hidden");
+$("customerGreeting").textContent="¡Hola, "+(data.name||"")+"!";
 
-  $("manualLoad").addEventListener("click",()=>{
-    const code=$("manualCardCode").value.trim();
-    if(!code) {
-      setStatus("staffStatus","Captura el código de tarjeta.",true);
-      return;
-    }
-    loadStaffCustomer(code);
-  });
+const n=Number(data.current_stamps||0);
+$("stampCount").textContent=n+" de 10 sellos en tu tarjeta";
+$("stampGrid").replaceChildren();
 
-  $("addStamp").addEventListener("click",async()=>{
-    if(!selectedCustomer) return;
-    const receipt=$("receiptCode").value.trim();
-    if(!receipt) {
-      setStatus("staffStatus","Captura el folio del ticket antes de agregar el sello.",true);
-      return;
-    }
+for(let i=1;i<=10;i++){
+const c=document.createElement("div");
+c.className="stamp"+(i<=n?" filled":"");
+c.textContent=i<=n?"✓":i;
+$("stampGrid").append(c);
+}
 
-    const button=$("addStamp");
-    button.disabled=true;
-    try {
-      const {error}=await db.rpc("add_loyalty_stamp",{
-        p_card_code:selectedCustomer.card_code,
-        p_receipt_code:receipt
-      });
-      if(error) throw error;
-      $("receiptCode").value="";
-      setStatus("staffStatus","¡Sello agregado correctamente!");
-      await loadStaffCustomer(selectedCustomer.card_code);
-    } catch(err) {
-      setStatus("staffStatus",err.message || "No se pudo agregar el sello.",true);
-    } finally {
-      button.disabled=false;
-    }
-  });
+renderRewards("customerRewards",data.rewards||[],false);
+$("customerQr").replaceChildren();
 
-  async function redeemReward(rewardId) {
-    try {
-      const {error}=await db.rpc("redeem_loyalty_reward",{
-        p_reward_id:rewardId
-      });
-      if(error) throw error;
-      if(selectedCustomer) {
-        await loadStaffCustomer(selectedCustomer.card_code);
-      }
-      setStatus("staffStatus","Recompensa marcada como entregada.");
-    } catch(err) {
-      setStatus("staffStatus",err.message || "No se pudo canjear la recompensa.",true);
-    }
-  }
+if(data.card_code&&window.QRCode){
+const u=new URL(location.href);
+u.search="";
+u.hash="";
+u.searchParams.set("card",data.card_code);
+new QRCode($("customerQr"),{text:u.toString(),width:180,height:180});
+}else{
+$("customerQr").textContent="No se pudo generar el QR.";
+}
 
-  $("startScan").addEventListener("click",async()=>{
-    if(!await verifyStaff()) {
-      setStatus("staffStatus","Inicia sesión como equipo para escanear.",true);
-      return;
-    }
-    if(!window.Html5Qrcode) {
-      const script=document.createElement("script");
-      script.src="https://unpkg.com/html5-qrcode";
-      script.onload=startScanner;
-      script.onerror=()=>setStatus("staffStatus","No se pudo cargar el lector QR.",true);
-      document.head.appendChild(script);
-    } else {
-      startScanner();
-    }
-  });
+}catch(e){
+status("cardStatus",e.message||"Error al consultar.",true);
+}
+}
 
-  async function startScanner() {
-    try {
-      if(scanner) {
-        try { await scanner.stop(); } catch(e) {}
-      }
-      scanner=new Html5Qrcode("reader");
-      await scanner.start(
-        {facingMode:"environment"},
-        {fps:10,qrbox:{width:230,height:230}},
-        async decoded=>{
-          let code=decoded.trim();
-          try {
-            const url=new URL(code);
-            code=url.searchParams.get("card") || code;
-          } catch(e) {}
-          await scanner.stop();
-          scanner=null;
-          loadStaffCustomer(code);
-        }
-      );
-      setStatus("staffStatus","Cámara activa. Enfoca el QR del cliente.");
-    } catch(err) {
-      setStatus("staffStatus","No se pudo abrir la cámara: "+err.message,true);
-    }
-  }
+async function verifyStaff(){
+const {data:{user},error:authError}=await db.auth.getUser();
+if(authError||!user)return false;
 
-  db.auth.getSession().then(async({data})=>{
-    const ok=!!data.session && await verifyStaff();
-    showStaff(ok);
-  });
+const {data,error}=await db.rpc("is_active_staff");
+if(error){
+console.error(error);
+return false;
+}
+return data===true;
+}
 
-  db.auth.onAuthStateChange(async(_event,session)=>{
-    if(!session) showStaff(false);
-  });
+function showStaff(ok){
+$("staffLogin").classList.toggle("hidden",ok);
+$("staffWork").classList.toggle("hidden",!ok);
+}
+
+$("registerForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const b=$("registerButton");
+b.disabled=true;
+status("registerStatus","Creando tu tarjeta…");
+
+try{
+const name=$("customerName").value.trim();
+const phone=cleanPhone($("registerPhone").value);
+const {error}=await db.rpc("register_customer",{p_name:name,p_phone:phone});
+if(error)throw error;
+
+$("cardPhone").value=phone;
+status("registerStatus","¡Registro exitoso!");
+await loadCard(phone);
+
+}catch(err){
+status("registerStatus",err.message,true);
+}finally{
+b.disabled=false;
+}
+});
+
+$("lookupButton").addEventListener("click",()=>{
+const p=cleanPhone($("cardPhone").value);
+if(!p){
+status("cardStatus","Escribe tu teléfono.",true);
+return;
+}
+loadCard(p);
+});
+
+$("toggleStaff").addEventListener("click",()=>{
+$("staffPanel").classList.toggle("hidden");
+$("toggleStaff").textContent=$("staffPanel").classList.contains("hidden")?"Abrir":"Cerrar";
+});
+
+$("loginButton").addEventListener("click",async()=>{
+const b=$("loginButton");
+b.disabled=true;
+status("staffStatus","Validando acceso…");
+
+try{
+const {error}=await db.auth.signInWithPassword({
+email:$("staffEmail").value.trim(),
+password:$("staffPassword").value
+});
+if(error)throw error;
+
+if(!await verifyStaff()){
+await db.auth.signOut();
+throw new Error("El usuario inició sesión, pero no tiene permisos de equipo activos.");
+}
+
+showStaff(true);
+status("staffStatus","Acceso autorizado.");
+
+}catch(e){
+status("staffStatus",e.message,true);
+}finally{
+b.disabled=false;
+}
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+if(scanner){
+try{await scanner.stop();}catch(e){}
+scanner=null;
+}
+await db.auth.signOut();
+showStaff(false);
+$("staffCustomer").classList.add("hidden");
+status("staffStatus","Sesión cerrada.");
+});
+
+async function loadStaffCustomer(code){
+status("staffStatus","Buscando cliente…");
+$("staffCustomer").classList.add("hidden");
+
+if(!await verifyStaff()){
+status("staffStatus","Sesión no autorizada. Inicia sesión nuevamente.",true);
+showStaff(false);
+return;
+}
+
+try{
+const {data:c,error}=await db.from("customers")
+.select("id,name,card_code,current_stamps")
+.eq("card_code",code).maybeSingle();
+
+if(error)throw error;
+if(!c){
+status("staffStatus","No encontramos esa tarjeta.",true);
+return;
+}
+
+selectedCustomer=c;
+
+const {data:r,error:re}=await db.from("rewards")
+.select("id,reward_type,earned_at,redeemed_at")
+.eq("customer_id",c.id)
+.order("earned_at",{ascending:true});
+
+if(re)throw re;
+
+$("staffCustomerName").textContent=c.name;
+$("staffCustomerStamps").textContent="Sellos actuales: "+c.current_stamps+" de 10";
+
+renderRewards("staffRewards",(r||[]).map(x=>({
+id:x.id,type:x.reward_type,redeemed_at:x.redeemed_at
+})),true);
+
+$("staffCustomer").classList.remove("hidden");
+$("manualCardCode").value=code;
+status("staffStatus","Cliente listo.");
+
+}catch(e){
+status("staffStatus",e.message,true);
+}
+}
+
+$("manualLoad").addEventListener("click",()=>{
+const c=$("manualCardCode").value.trim();
+if(!c){
+status("staffStatus","Captura el código de tarjeta.",true);
+return;
+}
+loadStaffCustomer(c);
+});
+
+$("addStamp").addEventListener("click",async()=>{
+if(!selectedCustomer)return;
+
+const receipt=$("receiptCode").value.trim();
+if(!receipt){
+status("staffStatus","Captura el folio del ticket.",true);
+return;
+}
+
+const b=$("addStamp");
+b.disabled=true;
+
+try{
+const {error}=await db.rpc("add_loyalty_stamp",{
+p_card_code:selectedCustomer.card_code,
+p_receipt_code:receipt
+});
+if(error)throw error;
+
+$("receiptCode").value="";
+status("staffStatus","¡Sello agregado!");
+await loadStaffCustomer(selectedCustomer.card_code);
+
+}catch(e){
+status("staffStatus",e.message,true);
+}finally{
+b.disabled=false;
+}
+});
+
+async function redeemReward(id){
+try{
+const {error}=await db.rpc("redeem_loyalty_reward",{p_reward_id:id});
+if(error)throw error;
+if(selectedCustomer)await loadStaffCustomer(selectedCustomer.card_code);
+status("staffStatus","Recompensa marcada como entregada.");
+}catch(e){
+status("staffStatus",e.message,true);
+}
+}
+
+$("startScan").addEventListener("click",async()=>{
+if(!await verifyStaff()){
+status("staffStatus","Inicia sesión como equipo.",true);
+return;
+}
+
+if(!window.Html5Qrcode){
+const s=document.createElement("script");
+s.src="https://unpkg.com/html5-qrcode";
+s.onload=startScanner;
+s.onerror=()=>status("staffStatus","No se pudo cargar el lector QR.",true);
+document.head.append(s);
+}else{
+startScanner();
+}
+});
+
+async function startScanner(){
+try{
+if(scanner){
+try{await scanner.stop();}catch(e){}
+}
+
+scanner=new Html5Qrcode("reader");
+await scanner.start(
+{facingMode:"environment"},
+{fps:10,qrbox:{width:230,height:230}},
+async decoded=>{
+let code=decoded.trim();
+try{
+code=new URL(code).searchParams.get("card")||code;
+}catch(e){}
+await scanner.stop();
+scanner=null;
+loadStaffCustomer(code);
+}
+);
+status("staffStatus","Cámara activa. Enfoca el QR.");
+}catch(e){
+status("staffStatus","No se pudo abrir la cámara: "+e.message,true);
+}
+}
+
+function showRecovery(){
+$("recoveryBox").classList.remove("hidden");
+$("recoveryBox").scrollIntoView({behavior:"smooth"});
+}
+
+$("saveNewPassword").addEventListener("click",async()=>{
+const p=$("newPassword").value;
+if(p.length<8){
+status("passwordMessage","Usa al menos 8 caracteres.",true);
+return;
+}
+
+const b=$("saveNewPassword");
+b.disabled=true;
+status("passwordMessage","Actualizando contraseña…");
+
+try{
+const {error}=await db.auth.updateUser({password:p});
+if(error)throw error;
+status("passwordMessage","¡Contraseña actualizada! Ya puedes iniciar sesión.");
+history.replaceState({}, "",location.pathname);
+
+}catch(e){
+status("passwordMessage",e.message,true);
+}finally{
+b.disabled=false;
+}
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+if(event==="PASSWORD_RECOVERY")showRecovery();
+if(event==="SIGNED_OUT"||!session)showStaff(false);
+});
+
+db.auth.getSession().then(async({data,error})=>{
+if(error){
+console.error(error);
+showStaff(false);
+return;
+}
+
+const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+if(hash.get("type")==="recovery"||hash.has("access_token"))showRecovery();
+
+showStaff(!!data.session&&await verifyStaff());
+
+}).catch(e=>{
+console.error(e);
+showStaff(false);
+});
+
 })();
-    // Recuperación y actualización de contraseña
-  const recoveryUrl = new URLSearchParams(window.location.hash.substring(1));
-  const isRecovery = recoveryUrl.get("type") === "recovery";
-
-  if (isRecovery) {
-    const recoveryBox = document.createElement("section");
-    recoveryBox.className = "card";
-    recoveryBox.innerHTML = `
-      <h2>Crear nueva contraseña</h2>
-      <input id="newPassword" type="password" placeholder="Nueva contraseña" minlength="8">
-      <button id="saveNewPassword">Guardar contraseña</button>
-      <p id="passwordMessage" class="status"></p>
-    `;
-    document.querySelector("main").prepend(recoveryBox);
-
-    document.getElementById("saveNewPassword").onclick = async () => {
-      const password = document.getElementById("newPassword").value;
-      const message = document.getElementById("passwordMessage");
-
-      if (password.length < 8) {
-        message.textContent = "Usa al menos 8 caracteres.";
-        return;
-      }
-
-      const { error } = await db.auth.updateUser({ password });
-
-      if (error) {
-        message.textContent = error.message;
-      } else {
-        message.textContent = "¡Contraseña actualizada! Ya puedes entrar al administrador.";
-        history.replaceState({}, "", window.location.pathname);
-      }
-    };
-  }
-  })();
 </script>
 </body>
 </html>
