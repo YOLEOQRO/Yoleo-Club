@@ -3,125 +3,276 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>YOLEO CLUB</title>
-<meta name="theme-color" content="#c96f50">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ead8c2">
+<title>Tarjeta de lealtad</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--t:#c96f50;--b:#f6f0e7;--i:#34251f;--l:#e7d8cb}
+:root{
+ --terracotta:#c95e38;--bone:#f2e5d2;--ink:#7e4029;
+ --muted:#9a715d;--line:#dfb99a;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--b);color:var(--i);font-family:Georgia,serif}
-main{width:min(680px,100%);margin:auto;padding:28px 18px 48px}
-header{text-align:center;padding:16px 0 26px}
-.brand{font-size:44px;letter-spacing:5px;color:var(--t);margin:0}
-.sub,.muted,label,.status{font-family:Arial,sans-serif}
-.sub{font-size:11px;letter-spacing:4px;margin-top:5px}
-h2{font-size:25px;font-weight:500;margin:0 0 8px}
-p{line-height:1.5}
-.card{background:#fffaf4;border:1px solid var(--l);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 8px 24px #5a382010}
-label{display:block;font-size:12px;margin:14px 0 6px}
-input{width:100%;padding:14px;border:1px solid #d9c8bb;border-radius:10px;background:white;font:16px Arial;color:var(--i)}
-button{border:0;border-radius:10px;padding:14px 18px;background:var(--t);color:white;font-weight:700;font-size:14px;cursor:pointer;margin-top:14px;width:100%}
-button:disabled{opacity:.55}
-.secondary{background:var(--i)}
-.smallbtn{width:auto;padding:9px 12px;font-size:12px;margin:5px}
-.muted{color:#806f64;font:13px Arial}
-.status{font:13px Arial;margin-top:12px;white-space:pre-wrap}
+html{min-height:100%;background:var(--bone)}
+body{
+ margin:0;min-height:100vh;color:var(--ink);
+ background:
+ radial-gradient(ellipse at 50% 42%,rgba(255,248,235,.82),transparent 66%),
+ repeating-linear-gradient(118deg,rgba(158,111,76,.025) 0 1px,transparent 1px 5px),
+ linear-gradient(145deg,#f4e8d7,#ead8c2 58%,#f5e7d5);
+ font-family:Georgia,'Times New Roman',serif;overflow-x:hidden;
+}
+body:before,body:after{
+ content:"";position:fixed;z-index:0;pointer-events:none;
+ width:54vw;height:22vh;min-width:260px;
+ background:linear-gradient(145deg,#ed9a69,#d66b43 48%,#b94e2e);
+ filter:drop-shadow(0 7px 10px rgba(111,53,30,.18));
+}
+body:before{top:-9vh;left:-17vw;border-radius:0 0 78% 0;transform:rotate(-9deg)}
+body:after{right:-19vw;bottom:-10vh;border-radius:78% 0 0 0;transform:rotate(-9deg)}
+main{
+ width:min(540px,100%);min-height:100vh;margin:auto;
+ padding:28px 22px calc(34px + env(safe-area-inset-bottom));
+ position:relative;z-index:1
+}
 .hidden{display:none!important}
-.stampgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}
-.stamp{aspect-ratio:1;border:1px solid #d9b9a7;border-radius:50%;display:grid;place-items:center;color:#b58a77;font:12px Arial}
-.stamp.filled{background:var(--t);color:white}
-.reward{padding:12px;border:1px solid var(--l);border-radius:10px;margin:8px 0;font:13px Arial;overflow:auto}
-.reward button{width:auto;float:right;margin:0;padding:7px 10px}
+.screen{animation:arrive .32s ease both}
+@keyframes arrive{
+ from{opacity:0;transform:translateY(9px)}
+ to{opacity:1;transform:translateY(0)}
+}
+.home{
+ text-align:center;display:flex;min-height:calc(100vh - 62px);
+ flex-direction:column;align-items:center;justify-content:center;padding:12px 0
+}
+.emblem{
+ width:76px;height:66px;margin:0 auto 18px;
+ filter:drop-shadow(0 3px 2px rgba(255,255,255,.65))
+ drop-shadow(0 4px 3px rgba(126,64,41,.22))
+}
+.slogan{
+ font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;
+ font-size:clamp(27px,6vw,35px);line-height:1.13;font-weight:500;
+ letter-spacing:-.5px;color:#9a4d30;
+ text-shadow:0 1px 0 #fff2df,0 2px 2px rgba(120,65,40,.12);
+ margin:0 auto 34px;max-width:340px
+}
+.home-actions{width:100%;display:grid;gap:14px}
+button,.action-link{
+ appearance:none;border:0;border-radius:999px;padding:17px 20px;width:100%;
+ background:linear-gradient(180deg,#d9774e,#bd512f);color:#fff4e6;
+ font:600 16px 'Baloo 2',system-ui,sans-serif;letter-spacing:.1px;cursor:pointer;
+ box-shadow:0 5px 0 #a8462b,0 9px 16px rgba(112,58,35,.2),
+ inset 0 1px 1px rgba(255,255,255,.35);
+ text-decoration:none;display:block;transition:transform .15s,box-shadow .15s
+}
+button:active,.action-link:active{
+ transform:translateY(3px);box-shadow:0 2px 0 #a8462b,0 4px 9px rgba(112,58,35,.18)
+}
+button:disabled{opacity:.55;cursor:wait}
+button.secondary{
+ background:linear-gradient(180deg,#b96747,#9e482e);
+ box-shadow:0 4px 0 #793a27,0 7px 13px rgba(112,58,35,.16)
+}
+.review-link{
+ background:linear-gradient(180deg,#e2b28a,#c98760);
+ box-shadow:0 4px 0 #b16d4b,0 7px 13px rgba(112,58,35,.14)
+}
+.gift-note{
+ margin:31px 0 0;color:#9a715d;
+ font:500 17px 'Baloo 2',system-ui,sans-serif;
+ text-shadow:0 1px #fff3e2,0 2px 2px rgba(120,65,40,.12)
+}
+.gift-note .gift{font-size:21px;margin-right:7px}
+.staff-entry{
+ margin-top:auto;padding-top:38px;color:#9a715d;font:12px Arial,sans-serif
+}
+.staff-entry button{
+ width:auto;background:none;box-shadow:none;color:#874a31;
+ padding:5px 2px;margin:4px 0 0;font:600 13px Arial,sans-serif;
+ text-decoration:underline
+}
+.screen-head{text-align:center;padding:22px 0 26px}
+.screen-head .emblem{width:56px;height:49px;margin-bottom:12px}
+.screen-head .slogan{font-size:25px;margin-bottom:0;max-width:300px}
+h1{
+ font:500 clamp(34px,8vw,45px)/1.02 Georgia,serif;
+ color:#a94e30;text-align:center;margin:0 0 28px;letter-spacing:-1px
+}
+h2{font:500 25px Georgia,serif;margin:0 0 8px;color:#98492e}
+p{line-height:1.5}
+.panel{
+ background:rgba(250,239,223,.55);
+ border:1px solid rgba(255,250,239,.88);
+ border-radius:27px;padding:24px 21px;
+ box-shadow:0 8px 20px rgba(112,65,39,.10),
+ inset 0 1px 2px rgba(255,255,255,.8)
+}
+label{
+ display:block;font:12px Arial,sans-serif;letter-spacing:.3px;
+ margin:14px 0 7px;color:#8e614b
+}
+input{
+ width:100%;padding:16px 18px;border:1px solid #e5c6a9;
+ border-radius:999px;background:rgba(255,248,237,.7);
+ box-shadow:inset 0 2px 4px rgba(133,80,48,.07),
+ 0 2px 4px rgba(255,255,255,.65);
+ font:16px Arial,sans-serif;color:#68402f;outline:none
+}
+input:focus{border-color:#c96b46;box-shadow:0 0 0 3px rgba(201,94,56,.12)}
+.panel button{margin-top:19px}
+.back{
+ display:inline-flex;align-items:center;gap:7px;
+ background:none!important;box-shadow:none!important;color:#8c5037!important;
+ width:auto;padding:8px 0;margin:0 0 8px;font:600 13px Arial,sans-serif;
+ text-decoration:none
+}
+.muted{color:#94745f;font:13px Arial,sans-serif}
+.status{font:13px Arial,sans-serif;margin-top:12px;white-space:pre-wrap;color:#6f704c}
+.stampgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0}
+.stamp{
+ aspect-ratio:1;border:1px solid #d7a98a;border-radius:17px;
+ display:grid;place-items:center;color:#b17d61;font:12px Arial,sans-serif;
+ background:rgba(255,248,237,.48)
+}
+.stamp.filled{
+ background:linear-gradient(145deg,#d77a51,#b84f30);
+ color:#fff4e7;border-color:#bd603d;
+ box-shadow:0 3px 7px rgba(112,58,35,.17)
+}
+.reward{
+ padding:13px;border:1px solid #e2c5aa;border-radius:15px;
+ margin:9px 0;font:13px Arial,sans-serif;
+ background:rgba(255,248,237,.55);overflow:auto
+}
+.reward button{width:auto;float:right;margin:0;padding:8px 12px;font-size:12px}
 .topline{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .topline button{width:auto}
-footer{text-align:center;color:#9b8375;font:11px Arial;padding:12px}
+.smallbtn{width:auto;padding:9px 13px;font-size:12px;margin:4px}
+footer{text-align:center;color:#9b8375;font:11px Arial,sans-serif;padding:18px 0 4px}
+@media(min-width:600px){
+ main{padding-top:34px}.home{min-height:calc(100vh - 68px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .screen{animation:none}button{transition:none}
+}
 </style>
 </head>
 <body>
 <main>
-<header>
-<h1 class="brand">OLEO</h1>
-<div class="sub">YOLEO CLUB · FROZEN YOGURT</div>
-</header>
 
-<section id="recoveryBox" class="card hidden">
-<h2>Crear nueva contraseña</h2>
-<p class="muted">Usa al menos 8 caracteres.</p>
-<label for="newPassword">Nueva contraseña</label>
-<input id="newPassword" type="password" minlength="8" autocomplete="new-password">
-<button id="saveNewPassword" type="button">Guardar contraseña</button>
-<div id="passwordMessage" class="status"></div>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<symbol id="petal-mark" viewBox="0 0 100 82">
+ <path d="M50 73 C42 59 34 43 36 24 C37 11 44 3 50 3 C57 3 64 12 64 24 C66 43 58 59 50 73Z" fill="#c95e38"/>
+ <path d="M46 72 C29 66 12 57 7 43 C3 32 7 23 15 22 C28 20 42 37 50 69Z" fill="#c95e38"/>
+ <path d="M54 72 C71 66 88 57 93 43 C97 32 93 23 85 22 C72 20 58 37 50 69Z" fill="#c95e38"/>
+ <circle cx="50" cy="73" r="5.5" fill="#f2e5d2" stroke="#c95e38" stroke-width="2"/>
+</symbol>
+</svg>
+
+<section id="homeScreen" class="screen home">
+ <svg class="emblem" viewBox="0 0 100 82"><use href="#petal-mark"/></svg>
+ <p class="slogan">Donde el yogurt<br>se vuelve óleo.</p>
+ <div class="home-actions">
+  <button type="button" data-screen="registerScreen">Crear mi tarjeta de lealtad</button>
+  <button type="button" class="secondary" data-screen="lookupScreen">Consultar mis sellos</button>
+  <a class="action-link review-link" href="https://g.page/r/CbLG-auebuTqEAE/review" target="_blank" rel="noopener noreferrer">Reseña Google</a>
+ </div>
+ <p class="gift-note"><span class="gift">✳</span>Te regalamos un topping</p>
+ <div class="staff-entry">¿Eres parte del equipo?<br>
+ <button type="button" data-screen="staffScreen">Acceso de personal</button></div>
 </section>
 
-<section class="card">
-<h2>Tu tarjeta de lealtad</h2>
-<p class="muted">Un sello por cada ticket de compra.</p>
-<form id="registerForm">
-<label for="customerName">Nombre</label>
-<input id="customerName" required maxlength="80" autocomplete="name">
-<label for="registerPhone">Teléfono</label>
-<input id="registerPhone" required inputmode="tel">
-<button id="registerButton">Crear mi tarjeta</button>
-</form>
-<div id="registerStatus" class="status"></div>
+<section id="registerScreen" class="screen hidden">
+ <button class="back" type="button" data-screen="homeScreen">← Volver</button>
+ <div class="screen-head">
+  <svg class="emblem" viewBox="0 0 100 82"><use href="#petal-mark"/></svg>
+  <p class="slogan">Donde el yogurt se vuelve óleo.</p>
+ </div>
+ <h1>Crear mi tarjeta<br>de lealtad</h1>
+ <div class="panel">
+  <form id="registerForm">
+   <label for="customerName">Nombre</label>
+   <input id="customerName" required maxlength="80" autocomplete="name" placeholder="Tu nombre">
+   <label for="registerPhone">Teléfono</label>
+   <input id="registerPhone" required inputmode="tel" autocomplete="tel" placeholder="Tu teléfono">
+   <button id="registerButton" type="submit">Crear mi tarjeta</button>
+  </form>
+  <div id="registerStatus" class="status" role="status"></div>
+ </div>
 </section>
 
-<section class="card">
-<h2>Consulta tus sellos</h2>
-<label for="cardPhone">Tu número de teléfono</label>
-<input id="cardPhone" inputmode="tel">
-<button id="lookupButton" type="button">Consultar tarjeta</button>
-<div id="cardStatus" class="status"></div>
-<div id="customerCard" class="hidden">
-<p id="customerGreeting"></p>
-<div id="stampGrid" class="stampgrid"></div>
-<p id="stampCount" class="muted"></p>
-<h2 style="font-size:20px">Tus recompensas</h2>
-<div id="customerRewards"></div>
-<p class="muted">Tu número de tarjeta para acumular sellos:</p>
-<div id="customerCardNumber" style="font:700 24px Arial;color:var(--t);letter-spacing:1px"></div>
-</div>
+<section id="lookupScreen" class="screen hidden">
+ <button class="back" type="button" data-screen="homeScreen">← Volver</button>
+ <div class="screen-head">
+  <svg class="emblem" viewBox="0 0 100 82"><use href="#petal-mark"/></svg>
+  <p class="slogan">Donde el yogurt se vuelve óleo.</p>
+ </div>
+ <h1>Consultar mis<br>sellos</h1>
+ <div class="panel">
+  <label for="cardPhone">Tu número de teléfono</label>
+  <input id="cardPhone" inputmode="tel" autocomplete="tel" placeholder="Escribe tu teléfono">
+  <button id="lookupButton" type="button">Consultar mis sellos</button>
+  <div id="cardStatus" class="status" role="status"></div>
+ </div>
+ <section id="customerCard" class="panel hidden" style="margin-top:18px">
+  <p id="customerGreeting"></p>
+  <div id="stampGrid" class="stampgrid"></div>
+  <p id="stampCount" class="muted"></p>
+  <h2>Tus recompensas</h2>
+  <div id="customerRewards"></div>
+  <p class="muted">Tu número de tarjeta:</p>
+  <div id="customerCardNumber" style="font:700 24px Arial;color:var(--terracotta);letter-spacing:1px"></div>
+ </section>
 </section>
 
-<section class="card">
-<div class="topline">
-<div>
-<h2>Acceso de equipo</h2>
-<div class="muted">Solo personal autorizado</div>
-</div>
-<button id="toggleStaff" class="secondary smallbtn" type="button">Abrir</button>
-</div>
-<div id="staffPanel" class="hidden">
-<div id="staffLogin">
-<label for="staffEmail">Correo del equipo</label>
-<input id="staffEmail" type="email" autocomplete="username">
-<label for="staffPassword">Contraseña</label>
-<input id="staffPassword" type="password" autocomplete="current-password">
-<button id="loginButton" type="button">Iniciar sesión</button>
-</div>
-<div id="staffStatus" class="status"></div>
-<div id="staffWork" class="hidden">
-<div class="topline">
-<p class="muted">Sesión activa</p>
-<button id="logoutButton" class="secondary smallbtn" type="button">Salir</button>
-</div>
-<label for="manualCardCode">Número de tarjeta del cliente</label>
-<input id="manualCardCode" placeholder="OLEO-00001" autocomplete="off">
-<button id="manualLoad" class="secondary" type="button">Buscar tarjeta</button>
-<div id="staffCustomer" class="hidden">
-<h2 id="staffCustomerName" style="font-size:20px"></h2>
-<p id="staffCustomerStamps" class="muted"></p>
-<label for="receiptCode">Folio único del ticket</label>
-<input id="receiptCode">
-<button id="addStamp" type="button">Agregar 1 sello</button>
-<h2 style="font-size:20px;margin-top:24px">Recompensas</h2>
-<div id="staffRewards"></div>
-</div>
-</div>
-</div>
+<section id="staffScreen" class="screen hidden">
+ <button class="back" type="button" data-screen="homeScreen">← Volver</button>
+ <div class="screen-head">
+  <svg class="emblem" viewBox="0 0 100 82"><use href="#petal-mark"/></svg>
+  <p class="slogan">Donde el yogurt se vuelve óleo.</p>
+ </div>
+ <h1>Acceso de<br>personal</h1>
+ <div class="panel">
+  <div id="staffLogin">
+   <label for="staffEmail">Correo del equipo</label>
+   <input id="staffEmail" type="email" autocomplete="username" placeholder="Correo de acceso">
+   <label for="staffPassword">Contraseña</label>
+   <input id="staffPassword" type="password" autocomplete="current-password" placeholder="Contraseña">
+   <button id="loginButton" type="button">Iniciar sesión</button>
+  </div>
+  <div id="staffStatus" class="status" role="status"></div>
+  <div id="staffWork" class="hidden">
+   <div class="topline">
+    <p class="muted">Sesión activa en este dispositivo.</p>
+    <button id="logoutButton" class="secondary smallbtn" type="button">Salir</button>
+   </div>
+   <label for="manualCardCode">Número de tarjeta del cliente</label>
+   <input id="manualCardCode" placeholder="OLEO-00001" autocomplete="off">
+   <button id="manualLoad" class="secondary" type="button">Buscar tarjeta</button>
+   <div id="staffCustomer" class="hidden">
+    <h2 id="staffCustomerName" style="font-size:20px"></h2>
+    <p id="staffCustomerStamps" class="muted"></p>
+    <label for="receiptCode">Folio único del ticket</label>
+    <input id="receiptCode" placeholder="Folio del ticket">
+    <button id="addStamp" type="button">Agregar 1 sello</button>
+    <h2 style="font-size:20px;margin-top:24px">Recompensas</h2>
+    <div id="staffRewards"></div>
+   </div>
+  </div>
+ </div>
 </section>
-<footer>OLEO · Hecho con yogurt griego</footer>
+
+<section id="recoveryBox" class="panel hidden screen" style="margin-top:18px">
+ <h2>Crear nueva contraseña</h2>
+ <p class="muted">Usa al menos 8 caracteres.</p>
+ <label for="newPassword">Nueva contraseña</label>
+ <input id="newPassword" type="password" minlength="8" autocomplete="new-password">
+ <button id="saveNewPassword" type="button">Guardar contraseña</button>
+ <div id="passwordMessage" class="status"></div>
+</section>
+
+<footer>Tarjeta de lealtad · Hecho con yogurt griego</footer>
 </main>
 
 <script>
@@ -130,361 +281,334 @@ footer{text-align:center;color:#9b8375;font:11px Arial;padding:12px}
 
 const SUPABASE_URL="https://drgajkseidwlvgepmpno.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_NqP_IujrJIc5RzgVBDu14Q_p6x0l9ej";
-
 const $=id=>document.getElementById(id);
 
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+ const target=$(id);
+ if(target)target.classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.querySelectorAll("[data-screen]").forEach(el=>{
+ el.addEventListener("click",()=>showScreen(el.dataset.screen));
+});
+
 if(!window.supabase){
-alert("No se pudo cargar Supabase. Recarga la página.");
-return;
+ alert("No se pudo cargar Supabase. Recarga la página.");
+ return;
 }
 
 const db=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_ANON_KEY,
-{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+ SUPABASE_URL,SUPABASE_ANON_KEY,
+ {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
 );
 
 let selectedCustomer=null;
 
 function status(id,msg,bad=false){
-$(id).textContent=msg||"";
-$(id).style.color=bad?"#a12626":"#5d6b43";
+ $(id).textContent=msg||"";
+ $(id).style.color=bad?"#a12626":"#5d6b43";
 }
 
 function cleanPhone(v){
-return String(v||"").replace(/\D/g,"");
+ return String(v||"").replace(/\D/g,"");
 }
 
 function renderRewards(targetId,rewards,staff){
-const target=$(targetId);
-target.replaceChildren();
-const list=Array.isArray(rewards)?rewards:[];
+ const target=$(targetId);
+ target.replaceChildren();
+ const list=Array.isArray(rewards)?rewards:[];
 
-if(!list.length){
-const p=document.createElement("p");
-p.className="muted";
-p.textContent="Aún no tienes recompensas.";
-target.append(p);
-return;
-}
+ if(!list.length){
+  const p=document.createElement("p");
+  p.className="muted";
+  p.textContent="Aún no tienes recompensas.";
+  target.append(p);
+  return;
+ }
 
-list.forEach(r=>{
-const item=document.createElement("div");
-item.className="reward";
+ list.forEach(r=>{
+  const item=document.createElement("div");
+  item.className="reward";
+  const name=r.type==="yolito"?"Yolito gratis":
+   r.type==="helado_chico"?"Helado chico gratis":
+   String(r.type||"Recompensa");
 
-const name=r.type==="yolito"?"Yolito gratis":
-r.type==="helado_chico"?"Helado chico gratis":
-String(r.type||"Recompensa");
+  const span=document.createElement("span");
+  span.textContent=name+" · "+(r.redeemed_at?"Canjeada":"Pendiente");
+  item.append(span);
 
-const span=document.createElement("span");
-span.textContent=name+" · "+(r.redeemed_at?"Canjeada":"Pendiente");
-item.append(span);
-
-if(staff&&!r.redeemed_at){
-const b=document.createElement("button");
-b.type="button";
-b.textContent="Entregar";
-b.addEventListener("click",()=>redeemReward(r.id));
-item.append(b);
-}
-
-target.append(item);
-});
+  if(staff&&!r.redeemed_at){
+   const b=document.createElement("button");
+   b.type="button";
+   b.textContent="Entregar";
+   b.addEventListener("click",()=>redeemReward(r.id));
+   item.append(b);
+  }
+  target.append(item);
+ });
 }
 
 async function loadCard(phone){
-status("cardStatus","Buscando tu tarjeta…");
-$("customerCard").classList.add("hidden");
+ status("cardStatus","Buscando tu tarjeta…");
+ $("customerCard").classList.add("hidden");
 
-try{
-const {data,error}=await db.rpc(
-"get_loyalty_card_by_phone",
-{p_phone:phone}
-);
+ try{
+  const {data,error}=await db.rpc(
+   "get_loyalty_card_by_phone",{p_phone:phone}
+  );
+  if(error)throw error;
 
-if(error)throw error;
+  if(!data){
+   status("cardStatus","No encontramos una tarjeta con ese teléfono.",true);
+   return;
+  }
 
-if(!data){
-status("cardStatus","No encontramos una tarjeta con ese teléfono.",true);
-return;
-}
+  status("cardStatus","");
+  $("customerCard").classList.remove("hidden");
+  $("customerGreeting").textContent="¡Hola, "+(data.name||"")+"!";
 
-status("cardStatus","");
-$("customerCard").classList.remove("hidden");
-$("customerGreeting").textContent="¡Hola, "+(data.name||"")+"!";
+  const n=Number(data.current_stamps||0);
+  $("stampCount").textContent=n+" de 10 sellos en tu tarjeta";
+  $("stampGrid").replaceChildren();
 
-const n=Number(data.current_stamps||0);
-$("stampCount").textContent=n+" de 10 sellos en tu tarjeta";
-$("stampGrid").replaceChildren();
+  for(let i=1;i<=10;i++){
+   const c=document.createElement("div");
+   c.className="stamp"+(i<=n?" filled":"");
+   c.textContent=i<=n?"✓":i;
+   $("stampGrid").append(c);
+  }
 
-for(let i=1;i<=10;i++){
-const c=document.createElement("div");
-c.className="stamp"+(i<=n?" filled":"");
-c.textContent=i<=n?"✓":i;
-$("stampGrid").append(c);
-}
+  renderRewards("customerRewards",data.rewards||[],false);
+  $("customerCardNumber").textContent=data.card_number||"Número no disponible";
 
-renderRewards("customerRewards",data.rewards||[],false);
-
-$("customerCardNumber").textContent=data.card_number||"Número no disponible";
-
-}catch(e){
-status("cardStatus",e.message||"Error al consultar.",true);
-}
+ }catch(e){
+  status("cardStatus",e.message||"Error al consultar.",true);
+ }
 }
 
 async function verifyStaff(){
-const {data:{user},error:authError}=await db.auth.getUser();
-if(authError||!user)return false;
-
-const {data,error}=await db.rpc("is_active_staff");
-if(error){
-console.error(error);
-return false;
-}
-return data===true;
+ const {data:{user},error:authError}=await db.auth.getUser();
+ if(authError||!user)return false;
+ const {data,error}=await db.rpc("is_active_staff");
+ if(error){console.error(error);return false;}
+ return data===true;
 }
 
 function showStaff(ok){
-$("staffLogin").classList.toggle("hidden",ok);
-$("staffWork").classList.toggle("hidden",!ok);
+ $("staffLogin").classList.toggle("hidden",ok);
+ $("staffWork").classList.toggle("hidden",!ok);
 }
 
 $("registerForm").addEventListener("submit",async e=>{
-e.preventDefault();
-const b=$("registerButton");
-b.disabled=true;
-status("registerStatus","Creando tu tarjeta…");
+ e.preventDefault();
+ const b=$("registerButton");
+ b.disabled=true;
+ status("registerStatus","Creando tu tarjeta…");
 
-try{
-const name=$("customerName").value.trim();
-const phone=cleanPhone($("registerPhone").value);
+ try{
+  const name=$("customerName").value.trim();
+  const phone=cleanPhone($("registerPhone").value);
 
-const {error}=await db.rpc("register_customer",{
-p_name:name,
-p_phone:phone
-});
+  const {error}=await db.rpc("register_customer",{
+   p_name:name,p_phone:phone
+  });
+  if(error)throw error;
 
-if(error)throw error;
+  $("cardPhone").value=phone;
+  status("registerStatus","¡Registro exitoso!");
+  showScreen("lookupScreen");
+  await loadCard(phone);
 
-$("cardPhone").value=phone;
-status("registerStatus","¡Registro exitoso!");
-await loadCard(phone);
-
-}catch(err){
-status("registerStatus",err.message,true);
-}finally{
-b.disabled=false;
-}
+ }catch(err){
+  status("registerStatus",err.message,true);
+ }finally{
+  b.disabled=false;
+ }
 });
 
 $("lookupButton").addEventListener("click",()=>{
-const p=cleanPhone($("cardPhone").value);
-if(!p){
-status("cardStatus","Escribe tu teléfono.",true);
-return;
-}
-loadCard(p);
-});
-
-$("toggleStaff").addEventListener("click",()=>{
-$("staffPanel").classList.toggle("hidden");
-$("toggleStaff").textContent=
-$("staffPanel").classList.contains("hidden")?"Abrir":"Cerrar";
+ const p=cleanPhone($("cardPhone").value);
+ if(!p){
+  status("cardStatus","Escribe tu teléfono.",true);
+  return;
+ }
+ loadCard(p);
 });
 
 $("loginButton").addEventListener("click",async()=>{
-const b=$("loginButton");
-b.disabled=true;
-status("staffStatus","Validando acceso…");
+ const b=$("loginButton");
+ b.disabled=true;
+ status("staffStatus","Validando acceso…");
 
-try{
-const {error}=await db.auth.signInWithPassword({
-email:$("staffEmail").value.trim(),
-password:$("staffPassword").value
-});
+ try{
+  const {error}=await db.auth.signInWithPassword({
+   email:$("staffEmail").value.trim(),
+   password:$("staffPassword").value
+  });
+  if(error)throw error;
 
-if(error)throw error;
+  if(!await verifyStaff()){
+   await db.auth.signOut();
+   throw new Error("El usuario inició sesión, pero no tiene permisos de equipo activos.");
+  }
 
-if(!await verifyStaff()){
-await db.auth.signOut();
-throw new Error("El usuario inició sesión, pero no tiene permisos de equipo activos.");
-}
+  showStaff(true);
+  status("staffStatus","Acceso autorizado.");
 
-showStaff(true);
-status("staffStatus","Acceso autorizado.");
-
-}catch(e){
-status("staffStatus",e.message,true);
-}finally{
-b.disabled=false;
-}
+ }catch(e){
+  status("staffStatus",e.message,true);
+ }finally{
+  b.disabled=false;
+ }
 });
 
 $("logoutButton").addEventListener("click",async()=>{
-await db.auth.signOut();
-showStaff(false);
-$("staffCustomer").classList.add("hidden");
-status("staffStatus","Sesión cerrada.");
+ await db.auth.signOut();
+ showStaff(false);
+ $("staffCustomer").classList.add("hidden");
+ status("staffStatus","Sesión cerrada.");
 });
 
 async function loadStaffCustomer(code){
-status("staffStatus","Buscando cliente…");
-$("staffCustomer").classList.add("hidden");
+ status("staffStatus","Buscando cliente…");
+ $("staffCustomer").classList.add("hidden");
 
-if(!await verifyStaff()){
-status("staffStatus","Sesión no autorizada. Inicia sesión nuevamente.",true);
-showStaff(false);
-return;
-}
+ if(!await verifyStaff()){
+  status("staffStatus","Sesión no autorizada. Inicia sesión nuevamente.",true);
+  showStaff(false);
+  return;
+ }
 
-try{
-const {data:c,error}=await db.rpc(
-"get_loyalty_customer_by_number",
-{p_card_number:code}
-);
+ try{
+  const {data:c,error}=await db.rpc(
+   "get_loyalty_customer_by_number",{p_card_number:code}
+  );
+  if(error)throw error;
+  if(!c){
+   status("staffStatus","No encontramos esa tarjeta.",true);
+   return;
+  }
 
-if(error)throw error;
+  selectedCustomer=c;
+  $("staffCustomerName").textContent=c.name+" · "+c.card_number;
+  $("staffCustomerStamps").textContent="Sellos actuales: "+c.current_stamps+" de 10";
+  renderRewards("staffRewards",c.rewards||[],true);
+  $("staffCustomer").classList.remove("hidden");
+  $("manualCardCode").value=c.card_number;
+  status("staffStatus","Cliente listo.");
 
-if(!c){
-status("staffStatus","No encontramos esa tarjeta.",true);
-return;
-}
-
-selectedCustomer=c;
-
-$("staffCustomerName").textContent=c.name+" · "+c.card_number;
-$("staffCustomerStamps").textContent=
-"Sellos actuales: "+c.current_stamps+" de 10";
-
-renderRewards("staffRewards",c.rewards||[],true);
-
-$("staffCustomer").classList.remove("hidden");
-$("manualCardCode").value=c.card_number;
-status("staffStatus","Cliente listo.");
-
-}catch(e){
-status("staffStatus",e.message,true);
-}
+ }catch(e){
+  status("staffStatus",e.message,true);
+ }
 }
 
 $("manualLoad").addEventListener("click",()=>{
-const c=$("manualCardCode").value.trim().toUpperCase();
-
-if(!c){
-status("staffStatus","Captura el número de tarjeta.",true);
-return;
-}
-
-loadStaffCustomer(c);
+ const c=$("manualCardCode").value.trim().toUpperCase();
+ if(!c){
+  status("staffStatus","Captura el número de tarjeta.",true);
+  return;
+ }
+ loadStaffCustomer(c);
 });
 
 $("addStamp").addEventListener("click",async()=>{
-if(!selectedCustomer)return;
+ if(!selectedCustomer)return;
+ const receipt=$("receiptCode").value.trim();
 
-const receipt=$("receiptCode").value.trim();
+ if(!receipt){
+  status("staffStatus","Captura el folio del ticket.",true);
+  return;
+ }
 
-if(!receipt){
-status("staffStatus","Captura el folio del ticket.",true);
-return;
-}
+ const b=$("addStamp");
+ b.disabled=true;
 
-const b=$("addStamp");
-b.disabled=true;
+ try{
+  const {error}=await db.rpc("add_loyalty_stamp",{
+   p_card_code:selectedCustomer.card_code,
+   p_receipt_code:receipt
+  });
+  if(error)throw error;
 
-try{
-const {error}=await db.rpc("add_loyalty_stamp",{
-p_card_code:selectedCustomer.card_code,
-p_receipt_code:receipt
-});
+  $("receiptCode").value="";
+  status("staffStatus","¡Sello agregado!");
+  await loadStaffCustomer(selectedCustomer.card_code);
 
-if(error)throw error;
-
-$("receiptCode").value="";
-status("staffStatus","¡Sello agregado!");
-
-await loadStaffCustomer(selectedCustomer.card_number);
-
-}catch(e){
-status("staffStatus",e.message,true);
-}finally{
-b.disabled=false;
-}
+ }catch(e){
+  status("staffStatus",e.message,true);
+ }finally{
+  b.disabled=false;
+ }
 });
 
 async function redeemReward(id){
-try{
-const {error}=await db.rpc("redeem_loyalty_reward",{
-p_reward_id:id
-});
-
-if(error)throw error;
-
-if(selectedCustomer){
-await loadStaffCustomer(selectedCustomer.card_number);
-}
-
-status("staffStatus","Recompensa marcada como entregada.");
-
-}catch(e){
-status("staffStatus",e.message,true);
-}
+ try{
+  const {error}=await db.rpc(
+   "redeem_loyalty_reward",{p_reward_id:id}
+  );
+  if(error)throw error;
+  if(selectedCustomer){
+   await loadStaffCustomer(selectedCustomer.card_code);
+  }
+  status("staffStatus","Recompensa marcada como entregada.");
+ }catch(e){
+  status("staffStatus",e.message,true);
+ }
 }
 
 function showRecovery(){
-$("recoveryBox").classList.remove("hidden");
-$("recoveryBox").scrollIntoView({behavior:"smooth"});
+ showScreen("staffScreen");
+ $("recoveryBox").classList.remove("hidden");
+ $("recoveryBox").scrollIntoView({behavior:"smooth"});
 }
 
 $("saveNewPassword").addEventListener("click",async()=>{
-const p=$("newPassword").value;
+ const p=$("newPassword").value;
+ if(p.length<8){
+  status("passwordMessage","Usa al menos 8 caracteres.",true);
+  return;
+ }
 
-if(p.length<8){
-status("passwordMessage","Usa al menos 8 caracteres.",true);
-return;
-}
+ const b=$("saveNewPassword");
+ b.disabled=true;
+ status("passwordMessage","Actualizando contraseña…");
 
-const b=$("saveNewPassword");
-b.disabled=true;
-status("passwordMessage","Actualizando contraseña…");
-
-try{
-const {error}=await db.auth.updateUser({password:p});
-if(error)throw error;
-
-status("passwordMessage","¡Contraseña actualizada! Ya puedes iniciar sesión.");
-history.replaceState({}, "",location.pathname);
-
-}catch(e){
-status("passwordMessage",e.message,true);
-}finally{
-b.disabled=false;
-}
+ try{
+  const {error}=await db.auth.updateUser({password:p});
+  if(error)throw error;
+  status("passwordMessage","¡Contraseña actualizada! Ya puedes iniciar sesión.");
+  history.replaceState({}, "",location.pathname);
+ }catch(e){
+  status("passwordMessage",e.message,true);
+ }finally{
+  b.disabled=false;
+ }
 });
 
 db.auth.onAuthStateChange((event,session)=>{
-if(event==="PASSWORD_RECOVERY")showRecovery();
-if(event==="SIGNED_OUT"||!session)showStaff(false);
+ if(event==="PASSWORD_RECOVERY")showRecovery();
+ if(event==="SIGNED_OUT"||!session)showStaff(false);
 });
 
 db.auth.getSession().then(async({data,error})=>{
-if(error){
-console.error(error);
-showStaff(false);
-return;
-}
+ if(error){
+  console.error(error);
+  showStaff(false);
+  return;
+ }
 
-const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+ const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+ if(hash.get("type")==="recovery"||hash.has("access_token"))showRecovery();
 
-if(hash.get("type")==="recovery"||hash.has("access_token")){
-showRecovery();
-}
-
-showStaff(!!data.session&&await verifyStaff());
+ const staffOk=!!data.session&&await verifyStaff();
+ showStaff(staffOk);
+ if(staffOk)showScreen("staffScreen");
 
 }).catch(e=>{
-console.error(e);
-showStaff(false);
+ console.error(e);
+ showStaff(false);
 });
 
 })();
